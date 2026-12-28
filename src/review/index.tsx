@@ -1,0 +1,36 @@
+/**
+ * The page where one receipt is sorted, in a window over the site. Everything stays in this
+ * browser, except the expenses published in the Tricount, one at a time and only when asked.
+ */
+import { render } from "preact";
+import { askBackground } from "../messages.ts";
+import { rowOfAddress } from "../review-address.ts";
+import { openReceipt } from "./open-receipt.ts";
+import { Review } from "./review.tsx";
+import { ReviewModel } from "./review-model.ts";
+
+async function start(): Promise<void> {
+  // Only over Intermarché: another site could make people click without knowing.
+  if (!(await askBackground("isOverSite"))) return;
+  const row = rowOfAddress(location.search);
+  const { receipt, state, notice } = await openReceipt(row);
+  if (receipt && state)
+    render(<Review model={new ReviewModel(row, receipt, state, notice)} />, document.body);
+  else showNotice(notice);
+}
+
+const showNotice = (notice: string) =>
+  render(
+    <p id="status" role="status">
+      {notice}
+    </p>,
+    document.body,
+  );
+
+addEventListener("keydown", ({ key }) => {
+  if (key === "Escape" && !document.querySelector("dialog[open]")) askBackground("closeWindow");
+});
+start().catch((error) => {
+  console.error(error);
+  showNotice(`Erreur : ${error.message}`);
+});

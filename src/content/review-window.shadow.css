@@ -1,0 +1,45 @@
+dialog {
+  box-sizing: border-box;
+  width: min(700px, calc(100vw - 16px));
+  height: calc(100dvh - 32px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+}
+dialog::backdrop {
+  background: #0008;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #dee0e4;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d1d1d;
+  font:
+    16px / 1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  border-color: #1d1d1d;
+}
+button:focus-visible {
+  outline: 2px solid #1d1d1d;
+  outline-offset: 2px;
+}

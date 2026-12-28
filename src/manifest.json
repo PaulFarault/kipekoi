@@ -1,0 +1,45 @@
+{
+  "manifest_version": 2,
+  "name": "Kipékoi, courses partagées",
+  "version": "1.0.0",
+  "description": "Partagez vos tickets Intermarché dans Tricount. Extension non officielle, sans lien avec Intermarché ni Tricount : elle peut cesser de fonctionner, et votre compte pourrait être suspendu.",
+  "icons": {
+    "128": "icon.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "kipekoi@local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["financialAndPaymentInfo"]
+      }
+    }
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "unlimitedStorage",
+    "https://www.intermarche.com/*",
+    "https://api.tricount.bunq.com/*"
+  ],
+  "optional_permissions": ["downloads"],
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.intermarche.com/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": ["review.html"],
+  "browser_action": {
+    "default_icon": "icon.png",
+    "default_popup": "popup.html",
+    "default_title": "Kipékoi"
+  }
+}

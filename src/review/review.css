@@ -1,0 +1,682 @@
+/* A window over the site, with its look: round buttons, one colour for what matters. Bands go from
+   one side to the other, and all the rest is 44px from each side: on the receipt, the boxes
+   and the pencils. The button that closes it is at the top right. */
+:root {
+  color-scheme: light;
+  font:
+    15px / 1.45 system-ui,
+    sans-serif;
+  --accent: #1d1d1d;
+  --main: #00665a;
+  --rule: #dee0e4;
+  --soft: #5f636b;
+  --note: #a84300;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: #fff;
+  color: #000;
+  accent-color: var(--main);
+}
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+h2 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+}
+p {
+  margin: 6px 0;
+}
+#status {
+  margin: 0;
+  padding: 14px 64px 0 44px;
+}
+#status:empty {
+  display: none;
+}
+#receipt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* One title: what is to be done, or the expense. The date is only a reminder above it. */
+#receipt > h1 {
+  padding: 18px 64px 0 44px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+}
+#receipt > h1::first-letter {
+  text-transform: uppercase;
+}
+
+button,
+.button {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 2px solid var(--rule);
+  border-radius: 99px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+:is(button, .button):hover:enabled,
+.button:hover {
+  border-color: var(--accent);
+}
+button.main {
+  background: var(--main);
+  border-color: var(--main);
+  color: #fff;
+}
+button.main:hover:enabled {
+  background: #004d44;
+  border-color: #004d44;
+}
+button.link {
+  padding: 4px 6px;
+  border-color: transparent;
+  background: none;
+  color: var(--main);
+}
+button.link:hover:enabled {
+  border-color: transparent;
+  text-decoration: underline;
+}
+button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.actions .back {
+  margin-right: auto;
+}
+.soft {
+  color: var(--soft);
+}
+.note {
+  color: var(--note);
+}
+.error {
+  color: #b00020;
+}
+.error:empty {
+  display: none;
+}
+.amount {
+  min-width: 5em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+select {
+  font: inherit;
+  padding: 4px 6px;
+}
+input:not([type]) {
+  font: inherit;
+  width: 100%;
+  padding: 5px 8px;
+}
+:is(select, input:not([type="checkbox"])) {
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background-color: #fff;
+}
+:is(select, input:not([type="checkbox"])):hover:enabled {
+  border-color: var(--accent);
+}
+
+.sheet {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 400px;
+  min-height: 100%;
+}
+.column > * {
+  flex: none;
+}
+.band {
+  position: sticky;
+  z-index: 1;
+  padding: 12px 44px;
+  background: #fff;
+}
+header.band {
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 0;
+  border-bottom: 1px solid var(--rule);
+}
+footer.band {
+  bottom: 0;
+  margin-top: auto;
+  border-top: 1px solid var(--rule);
+}
+.band h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.band button {
+  flex: none;
+}
+.band .actions {
+  align-items: center;
+  justify-content: end;
+  gap: 14px;
+  margin: 0;
+}
+
+/* Step 1: the lines cover those of the receipt, at the same place. On it, the boxes start at
+   1.6% and the prices end at 97%; then 12px and a pencil of 16px. */
+.page {
+  --after: 24px;
+  --between: calc(100% - 2 * 44px - 28px);
+  position: relative;
+  width: calc(var(--between) / 0.954);
+  margin-left: calc(44px - var(--between) * 0.016 / 0.954);
+  background: #fff;
+  color: #111;
+  container-type: inline-size;
+}
+.page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.drawn :is(li, .start) {
+  position: absolute;
+  top: var(--top);
+  height: var(--height);
+  left: 0;
+  right: 0;
+}
+/* The pencils are outside of the receipt. */
+.page.drawn li {
+  right: calc(-1 * var(--after));
+}
+.page li {
+  font: clamp(11px, 3.1cqw, 20px) / 1 monospace;
+}
+.page li::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--after) 0 0;
+  background: #fff;
+}
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--after);
+  height: 100%;
+}
+.line label {
+  display: grid;
+  grid-template-columns: 7.6cqw minmax(0, 1fr) auto;
+  align-items: center;
+  cursor: pointer;
+}
+.long label {
+  grid-template-rows: 1fr 1fr;
+}
+.long .name {
+  grid-column: 2 / 4;
+}
+.long .count {
+  grid-area: 2 / 2;
+  padding-left: 4ch;
+}
+.shared :is(.name, .amount) {
+  font-weight: 700;
+}
+.long .amount {
+  grid-area: 2 / 3;
+}
+/* As big as the row allows: ticking is what this page is for. */
+.line input {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  margin: 0 0 0 1.6cqw;
+}
+.line .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.line .amount {
+  padding: 0 3cqw 0 2ch;
+}
+.line .soft {
+  color: #5b6067;
+}
+button.pencil {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: min(26px, 100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  opacity: 0.75;
+  translate: calc(8px - 3cqw);
+}
+.long .pencil {
+  align-self: start;
+  height: 50%;
+}
+.pencil::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z'/%3E%3Cpath d='M14 6l4 4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+button.pencil:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: var(--main);
+}
+/* What isn't an item is paler, unless the eye shows the receipt as printed. */
+.page:not(.original) canvas {
+  opacity: 0.4;
+}
+/* In the band that stays at the top, but below it: always there, on the receipt. */
+.eye {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 44px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 30px;
+  padding: 0;
+}
+.eye::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* What isn't shared is struck through, once per row of text: in the middle of small letters,
+   which is below that of the row. */
+.page li.own::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--after) + 2cqw) 0 6.4cqw;
+  translate: 0 0.25em;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent calc(50% - 1px), #0006 0 calc(50% + 1px), transparent 0) 0 0 / 100%
+    calc(100% / var(--rows));
+}
+.own :is(.name, .amount, .soft) {
+  color: #2b2e33;
+}
+.page li.undecided::before {
+  box-shadow: inset 5px 0 #c85a00;
+}
+.page li:hover::before {
+  background: #f0f2f6;
+}
+.page.original li::before {
+  background: none;
+}
+.original :is(.name, .count, .amount) {
+  visibility: hidden;
+}
+
+/* Step 2: the expense, and how it is divided. */
+.expense {
+  margin: 0 44px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12em 5.5em;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 44px;
+  padding: 10px 0 16px;
+  border-top: 1px solid var(--rule);
+}
+.items li:first-child {
+  border-top: 0;
+}
+.items :is(.name, .name ~ .amount) {
+  font-weight: 650;
+}
+.totals > :is(.name, .name ~ .amount) {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+/* The items are under the total: set back, along a line, and lighter. */
+.each {
+  margin: 0 44px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.each h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--soft);
+}
+.each .items {
+  padding-left: 16px;
+  border-left: 2px solid var(--rule);
+}
+.each .items li {
+  margin: 0;
+}
+.each .items .name ~ .amount {
+  font-weight: normal;
+}
+/* What is wrong is written in the blank at the bottom, so that nothing moves when it appears. */
+.items p.error {
+  grid-column: 1 / -1;
+  display: block;
+  height: 0;
+  margin: 0;
+  translate: 0 -4px;
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+/* The amounts of the item and of each person are in the same column. */
+.person {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 30px;
+  padding-left: 14px;
+  font-weight: normal;
+}
+.person label {
+  cursor: pointer;
+}
+.person > .amount:last-child {
+  grid-column: 3;
+}
+.person > .typed {
+  grid-column: 2 / 4;
+  justify-self: end;
+}
+/* Not higher than the row, which is the same with or without something to type. */
+.person input {
+  font: inherit;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 6px;
+  text-align: right;
+}
+.person input:disabled {
+  opacity: 0.45;
+}
+.person input[type="number"] {
+  width: 4.5em;
+}
+.person input[type="text"] {
+  width: 5.5em;
+}
+.person input[type="checkbox"] {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0 10px 0 0;
+  vertical-align: -0.2em;
+}
+.person [aria-invalid="true"] {
+  outline: 2px solid #b00020;
+}
+.form {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: end;
+  gap: 12px 10px;
+}
+.form label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--soft);
+}
+.form :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  padding: 5px 8px;
+  font:
+    15px system-ui,
+    sans-serif;
+  color: #000;
+}
+button.square {
+  width: 46px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 22px;
+  line-height: 1;
+}
+.pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+}
+.photo img:not([src]) {
+  visibility: hidden;
+}
+
+/* Once finished: the expense as in Tricount. */
+.part {
+  margin: 0 44px;
+  padding: 16px 0;
+}
+.part + .part {
+  border-top: 1px solid var(--rule);
+}
+.part h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.part p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-block: 24px;
+  text-align: center;
+}
+.hero .icon {
+  font-size: 44px;
+  line-height: 1.2;
+}
+.hero h3 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.hero strong {
+  font-size: 28px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.check .link {
+  margin-left: 4px;
+  font-size: inherit;
+}
+.attached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plain {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.plain li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
+  padding: 6px 0;
+}
+.plain li > .soft {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+
+dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #0007;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+#photo {
+  width: min(640px, calc(100vw - 32px));
+  padding: 0;
+}
+#photo header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--rule);
+}
+#photo h1 {
+  margin: 0 auto 0 0;
+}
+#preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#product label {
+  display: block;
+  margin: 12px 0 6px;
+}
+#product .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  cursor: pointer;
+}
+#product .check input {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+}
+#categories {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#categories button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  text-align: left;
+}
+.emoji {
+  font-size: 20px;
+}
+.other {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.other label {
+  display: grid;
+  gap: 3px;
+}

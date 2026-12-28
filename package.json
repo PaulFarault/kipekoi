@@ -1,0 +1,30 @@
+{
+  "name": "kipekoi",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "watch": "node scripts/build.ts --watch",
+    "types": "tsc",
+    "format": "biome check --write",
+    "test": "node --test 'tests/*.test.ts'",
+    "lint": "npm run build && web-ext lint --source-dir dist",
+    "check": "biome check && tsc && npm test && npm run lint"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/firefox-webext-browser": "143.0.1",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "web-ext": "10.10.0"
+  }
+}

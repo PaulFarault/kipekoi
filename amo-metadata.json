@@ -1,0 +1,22 @@
+{
+  "slug": "kipekoi",
+  "default_locale": "fr",
+  "name": {
+    "fr": "Kipékoi, courses partagées"
+  },
+  "summary": {
+    "fr": "Partagez vos tickets Intermarché dans Tricount. Extension non officielle, sans lien avec Intermarché ni Tricount : elle peut cesser de fonctionner, et votre compte pourrait être suspendu."
+  },
+  "description": {
+    "fr": "Cochez les articles sur votre ticket Intermarché : l'extension fait les comptes et crée la dépense dans Tricount.\n\n**Extension non officielle, sans lien avec Intermarché ni Tricount.** Elle peut cesser de fonctionner du jour au lendemain, et l'un ou l'autre pourrait suspendre votre compte.\n\n- **Un bouton « Ventiler »** devant vos tickets, sur le site d'Intermarché. Cochez, vérifiez, publiez.\n- **Vos habitudes sont retenues** : ce que vous partagez d'habitude est déjà coché.\n- **Parts égales ou non** : divisez en parts ou en montants, pour tout le ticket ou article par article.\n- **Vos achats personnels sont masqués** sur l'image du ticket jointe à la dépense.\n\n**Vos données** : pas de compte, pas de serveur, pas de statistiques. Seules les dépenses que vous publiez partent chez Tricount, avec l'image du ticket. Le reste ne quitte pas Firefox.\n\nGratuit, et le code est public."
+  },
+  "categories": {
+    "firefox": ["shopping"]
+  },
+  "homepage": {
+    "fr": "https://github.com/PaulFarault/kipekoi"
+  },
+  "version": {
+    "license": "MIT"
+  }
+}

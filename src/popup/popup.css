@@ -1,0 +1,21 @@
+@import "../ui/base.css";
+
+body {
+  width: 340px;
+}
+main {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+button.link {
+  justify-self: end;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--main);
+  font-size: 13px;
+}
+button.link:hover:enabled {
+  text-decoration: underline;
+}

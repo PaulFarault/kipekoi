@@ -1,0 +1,101 @@
+:host {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+}
+button {
+  position: absolute;
+  translate: -100% -50%;
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border: 2px solid #dcdee3;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d1d1b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+button.confirmed {
+  border-color: #1d1d1b;
+  background: #1d1d1b;
+  color: #fff;
+}
+button:is(.done, .loading) {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+button:hover {
+  border-color: #1d1d1b;
+}
+.done::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: #00803a;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5.7 8.2-7 7.3a1.2 1.2 0 0 1-1.7 0l-3-3 1.7-1.7 2.1 2.1 6.2-6.4z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+p {
+  position: absolute;
+  translate: -100% -50%;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+p > del {
+  font-size: 13px;
+  color: #5f636b;
+}
+button:focus-visible {
+  outline: 2px solid #1d1d1b;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.loading {
+  opacity: 1;
+  border-color: transparent;
+}
+.loading::before {
+  content: "";
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading::before {
+    animation-duration: 4s;
+  }
+}
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

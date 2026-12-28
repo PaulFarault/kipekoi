@@ -1,0 +1,372 @@
+@import "../ui/base.css";
+
+[hidden] {
+  display: none !important;
+}
+.soft {
+  font-size: 13px;
+  color: var(--soft);
+}
+.error {
+  color: #b00020;
+  overflow-wrap: anywhere;
+}
+.error:empty {
+  display: none;
+}
+form {
+  display: grid;
+  gap: 14px;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+input:not([type="radio"], [type="checkbox"]) {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+input:not([type="radio"], [type="checkbox"]):hover:enabled {
+  border-color: var(--dark);
+}
+fieldset {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 650;
+}
+button.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: var(--main);
+  font-size: 14px;
+}
+button.link:hover:enabled {
+  text-decoration: underline;
+}
+
+/* Who the user is: a name to press on each row. */
+#question:focus {
+  outline: 0;
+}
+.members {
+  border-block: 1px solid var(--rule);
+}
+.members li {
+  display: block;
+  padding: 0;
+}
+.members button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.members button::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--soft);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+/* The one chosen before: a tick. */
+.members button[aria-current]::after {
+  width: 6px;
+  height: 12px;
+  border-color: var(--main);
+  border-width: 0 2px 2px 0;
+}
+.members button:is(:hover:enabled, [aria-current]) {
+  color: var(--main);
+}
+.members button:hover:enabled::after {
+  border-color: var(--main);
+}
+
+/* The pages. */
+html {
+  scroll-padding-bottom: 100px; /* what is reached with the keyboard isn't behind the footer */
+}
+h2 {
+  margin: 0;
+  font-size: 17px;
+}
+body {
+  display: grid;
+  grid-template: 1fr auto / 180px minmax(0, 720px);
+  gap: 0 56px;
+  min-height: 100vh;
+  max-width: 996px;
+  margin: 0 auto;
+  padding: 40px 20px 0;
+}
+nav {
+  position: sticky;
+  top: 40px;
+  display: grid;
+  align-self: start;
+  gap: 4px;
+}
+nav a {
+  padding: 7px 0 7px 14px;
+  border-left: 3px solid transparent;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+nav button {
+  margin-top: 14px;
+}
+nav a:hover {
+  border-color: var(--rule);
+}
+nav a[aria-current] {
+  border-color: var(--main);
+  color: var(--main);
+}
+main {
+  padding-bottom: 32px;
+}
+#settings-page {
+  max-width: 440px;
+}
+/* Always at the bottom of the screen: the page fades behind. */
+footer {
+  position: sticky;
+  bottom: 0;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding: 8px 0 16px;
+  background: #fff;
+}
+footer::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 32px;
+  background: linear-gradient(#fff0, #fff);
+  pointer-events: none;
+}
+footer a {
+  color: inherit;
+  white-space: nowrap;
+}
+section a {
+  color: var(--main);
+}
+h1 {
+  margin-bottom: 24px;
+  font-size: 26px;
+}
+section {
+  display: grid;
+  gap: 14px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--rule);
+}
+p:empty {
+  display: none;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: inherit;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+}
+
+/* The products. */
+#search {
+  margin: 20px 0 10px;
+}
+#count {
+  margin: 14px 0 20px;
+}
+.segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2px;
+  border: 2px solid var(--rule);
+  border-radius: 99px;
+}
+.segments legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.segments label {
+  position: relative;
+  display: block;
+  color: inherit;
+  cursor: pointer;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  white-space: nowrap;
+}
+.segments label:hover {
+  color: var(--main);
+}
+.segments label:has(:checked) {
+  background: var(--main);
+  color: #fff;
+}
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
+#filter input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+li + li {
+  border-top: 1px solid var(--rule);
+}
+/* Names look like text until they are pointed at. */
+#list input {
+  height: 30px;
+  margin-left: -10px;
+  padding: 0 8px;
+  border-color: transparent;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+#list input:hover {
+  border-color: var(--rule);
+}
+#list input:focus {
+  border-color: var(--dark);
+  outline: 0;
+}
+li p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+code {
+  font:
+    12px / 1.6 ui-monospace,
+    monospace;
+}
+select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+select:hover {
+  border-color: var(--dark);
+}
+button.reset {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  font-size: 18px;
+  line-height: 1;
+}
+button.unused {
+  visibility: hidden;
+}
+
+/* The privacy. */
+.bullets {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.bullets li {
+  display: list-item;
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  body {
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+    gap: 24px 0;
+    padding-top: 20px;
+  }
+  nav {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  nav button {
+    margin: 0 0 0 auto;
+  }
+  nav a {
+    padding: 4px 0;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+  }
+  li {
+    grid-template-columns: minmax(0, 1fr) 112px 32px;
+    gap: 8px;
+  }
+}
