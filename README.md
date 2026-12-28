@@ -23,25 +23,10 @@ Cochez les articles, l'extension Firefox fait les comptes et crée la dépense.
 
 ## Ce que ça fait
 
-**Comment je partage un ticket ?**<br>
-Sur le site d'Intermarché, cliquez sur « Ventiler » devant le ticket, cochez, vérifiez, publiez. La
-liste affiche ensuite ce que les courses vous ont vraiment coûté.
-
-**Il faut tout cocher à chaque fois ?**<br>
-Non, Kipékoi retient ce que vous partagez d'habitude.
-
-**Et si on ne partage pas en parts égales ?**<br>
-Divisez en parts ou en montants, pour tout le ticket ou article par article.
-
-**Mes colocs verront tout ce que j'achète ?**<br>
-Non, vos achats personnels sont masqués sur l'image du ticket jointe à la dépense.
-
-**Mes colocs doivent installer quelque chose ?**<br>
-Non, ils voient une dépense comme une autre.
-
-**Et si je me trompe ?**<br>
-Supprimez la dépense dans Tricount et rouvrez le ticket. Kipékoi ne modifie et ne supprime jamais
-rien dans Tricount.
+- **Un bouton « Ventiler »** devant vos tickets, sur le site d'Intermarché. Cochez, vérifiez, publiez.
+- **Vos habitudes sont retenues** : ce que vous partagez d'habitude est déjà coché.
+- **Parts égales ou non** : divisez en parts ou en montants, pour tout le ticket ou article par article.
+- **Vos achats personnels sont masqués** sur l'image du ticket jointe à la dépense.
 
 ## Commencer
 
