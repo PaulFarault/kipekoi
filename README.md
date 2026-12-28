@@ -18,8 +18,8 @@ Cochez les articles, l'extension Firefox fait les comptes et crée la dépense.
 </div>
 
 > [!WARNING]
-> **Extension non officielle, sans lien avec Intermarché ni Tricount.** Elle peut cesser de
-> fonctionner du jour au lendemain, et l'un ou l'autre pourrait suspendre votre compte.
+> **Extension non officielle, sans lien avec Intermarché ni Tricount.** Elle peut
+> cesser de fonctionner, ou être retirée, à tout moment.
 
 ## Ce que ça fait
 
@@ -57,8 +57,11 @@ de le reconnaître, et préfère ne rien proposer.
 
 ## Vos données
 
-Pas de compte, pas de serveur, pas de statistiques. Vos tickets et vos choix restent dans Firefox.
-Seules les dépenses que vous publiez partent chez Tricount, avec leur image. Le détail est dans
+**Aucune donnée collectée.** Pas de compte, pas de serveur, pas de statistiques : l'auteur ne reçoit
+rien. Vos tickets et vos choix restent dans Firefox.
+
+À l'installation, Firefox signale des « informations financières et de paiement » : ce sont les
+dépenses que vous publiez, envoyées directement à Tricount avec l'image du ticket. Le détail est dans
 l'extension, sous « Confidentialité et mentions ».
 
 Désinstaller l'extension efface tout : pensez à exporter vos choix depuis les réglages.

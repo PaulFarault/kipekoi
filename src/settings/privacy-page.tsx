@@ -4,6 +4,14 @@ export function PrivacyPage() {
     <>
       <h1>Confidentialité et mentions</h1>
       <section>
+        <h2>Aucune donnée collectée</h2>
+        <p>
+          L'auteur de l'extension ne reçoit rien : ni données, ni statistiques. Il n'y a pas de
+          serveur intermédiaire. Les « informations financières et de paiement » signalées par
+          Firefox sont les dépenses que vous publiez, envoyées directement à Tricount.
+        </p>
+      </section>
+      <section>
         <h2>Ce qui est envoyé à Tricount</h2>
         <p>L'extension envoie des données à Tricount, et seulement pour les actions suivantes :</p>
         <ul class="bullets">
@@ -36,16 +44,12 @@ export function PrivacyPage() {
           Les tickets ouverts, vos choix, les produits et le lien du Tricount. Désinstaller
           l'extension les efface, sauf les fichiers que vous avez enregistrés.
         </p>
-        <p>
-          L'auteur de l'extension ne reçoit rien : ni données, ni statistiques. Il n'y a pas de
-          serveur intermédiaire.
-        </p>
       </section>
       <section>
         <h2>Mentions</h2>
         <p>
           Cette extension n'a aucun lien avec Intermarché ni Tricount. Elle peut cesser de
-          fonctionner à tout moment, et l'un ou l'autre pourrait suspendre votre compte.
+          fonctionner, ou être retirée, à tout moment.
         </p>
         <p>
           Elle est gratuite, libre (<a href="licenses/kipekoi.txt">licence MIT</a>) et fournie sans

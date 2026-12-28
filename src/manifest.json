@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Kipékoi, courses partagées",
   "version": "1.0.0",
-  "description": "Partagez vos tickets Intermarché dans Tricount. Extension non officielle, sans lien avec Intermarché ni Tricount : elle peut cesser de fonctionner, et votre compte pourrait être suspendu.",
+  "description": "Partagez vos tickets Intermarché dans Tricount. Aucune donnée collectée. Extension non officielle, sans lien avec Intermarché ni Tricount : elle peut cesser de fonctionner à tout moment.",
   "icons": {
     "128": "icon.png"
   },

@@ -54,9 +54,7 @@ function Pages() {
         {page === "privacy" && <PrivacyPage />}
       </main>
       <footer class="soft">
-        <p>
-          Extension non officielle : elle peut cesser de fonctionner, et votre compte être suspendu.
-        </p>
+        <p>Extension non officielle : elle peut cesser de fonctionner à tout moment.</p>
         <a href="#privacy" aria-current={page === "privacy" ? "page" : undefined}>
           {PAGES.privacy}
         </a>
