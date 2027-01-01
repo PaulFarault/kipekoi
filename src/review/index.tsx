@@ -5,6 +5,7 @@
 import { render } from "preact";
 import { askBackground } from "../messages.ts";
 import { rowOfAddress } from "../review-address.ts";
+import { applyLook } from "../ui/apply-look.ts";
 import { openReceipt } from "./open-receipt.ts";
 import { Review } from "./review.tsx";
 import { ReviewModel } from "./review-model.ts";
@@ -12,6 +13,7 @@ import { ReviewModel } from "./review-model.ts";
 async function start(): Promise<void> {
   // Only over Intermarché: another site could make people click without knowing.
   if (!(await askBackground("isOverSite"))) return;
+  await applyLook();
   const row = rowOfAddress(location.search);
   const { receipt, state, notice } = await openReceipt(row, showProgress);
   if (receipt && state)

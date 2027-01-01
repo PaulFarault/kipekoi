@@ -11,7 +11,9 @@ import {
 } from "../messages.ts";
 import { loadState } from "../storage/app-state.ts";
 import { readAll, write } from "../storage/database.ts";
+import { readSetting } from "../storage/settings.ts";
 import { TRICOUNT_ORIGIN } from "../tricount/api.ts";
+import { DEFAULT_CARD, DEFAULT_COLOR, iconOf } from "../ui/look.ts";
 import { followExpenses } from "./expense-follower.ts";
 import { deleteUselessPdfs, savePdf, saveUnreadPdf } from "./pdf-files.ts";
 import { SiteWatcher } from "./site-watcher.ts";
@@ -22,6 +24,7 @@ const watcher = new SiteWatcher(refreshSite);
 // permission "unlimitedStorage" isn't enough, but avoids a question.
 navigator.storage.persist().catch(console.error);
 updateBadge().catch(console.error);
+updateIcon().catch(console.error);
 
 serve<BackgroundService>({
   getSession: () => watcher.session,
@@ -38,7 +41,7 @@ serve<BackgroundService>({
   fetchAgain: (row, tab) => askSite(tabOf(tab), "fetchAgain", row),
   changed: async () => {
     refreshSite();
-    await updateBadge();
+    await Promise.all([updateBadge(), updateIcon()]);
   },
   followExpenses: () => follow({ isAsked: true }),
   receiptDone: deleteUselessPdfs,
@@ -52,12 +55,17 @@ function tabOf(id: number | undefined): number {
 }
 
 async function getKnownList(): Promise<KnownList> {
-  const [state, receipts] = await Promise.all([loadState(), readAll("receipts")]);
-  if (!isReady(state)) return { isReady: false, transactions: [], receipts: [] };
+  const [state, receipts, color = DEFAULT_COLOR] = await Promise.all([
+    loadState(),
+    readAll("receipts"),
+    readSetting("color"),
+  ]);
+  if (!isReady(state)) return { isReady: false, transactions: [], receipts: [], color };
   return {
     isReady: true,
     transactions: watcher.transactions,
     receipts: knownReceipts(receipts, state),
+    color,
   };
 }
 
@@ -77,6 +85,12 @@ async function refreshSite(): Promise<void> {
 async function updateBadge(): Promise<void> {
   await browser.browserAction.setBadgeBackgroundColor({ color: "#a84300" });
   await browser.browserAction.setBadgeText({ text: isReady(await loadState()) ? "" : "!" });
+}
+
+/** Firefox forgets it when it closes. */
+async function updateIcon(): Promise<void> {
+  const card = (await readSetting("card")) ?? DEFAULT_CARD;
+  await browser.browserAction.setIcon({ path: iconOf(card) });
 }
 
 // The site changes pages without reloading.

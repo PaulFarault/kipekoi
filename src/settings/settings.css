@@ -15,6 +15,10 @@
   color: #b00020;
   overflow-wrap: anywhere;
 }
+.warning {
+  font-size: 13px;
+  color: #a84300;
+}
 .error:empty {
   display: none;
 }
@@ -317,7 +321,7 @@ li + li {
 }
 /* One that hides something. */
 .filters button[aria-pressed="true"]:not(:first-child) {
-  background: #e2f1ee;
+  background: color-mix(in srgb, var(--main) 11%, #fff);
   color: var(--main);
 }
 .filters button[aria-pressed="true"]:not(:first-child) span {
@@ -526,7 +530,10 @@ button.share:is(:hover, [aria-expanded="true"]) {
   background: center / contain no-repeat;
 }
 .picture.everyone {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2300665a'%3E%3Ccircle cx='9' cy='8' r='3.6'/%3E%3Cpath d='M2 19.5c0-4 3-6.2 7-6.2s7 2.2 7 6.2z'/%3E%3C/g%3E%3Cg fill='%2300665a' stroke='%2300665a' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M14.3 4.5a3.6 3.6 0 1 1 0 7c1.5-1.9 1.5-5.1 0-7zM18 19.5h4c0-4-2.4-6-6-6.2 1.3 1.4 2 3.400 2 6.2z'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--main);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23000'%3E%3Ccircle cx='9' cy='8' r='3.6'/%3E%3Cpath d='M2 19.5c0-4 3-6.2 7-6.2s7 2.2 7 6.2z'/%3E%3C/g%3E%3Cg fill='%23000' stroke='%23000' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M14.3 4.5a3.6 3.6 0 1 1 0 7c1.5-1.9 1.5-5.1 0-7zM18 19.5h4c0-4-2.4-6-6-6.2 1.3 1.4 2 3.400 2 6.2z'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 .picture.ask {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23a84300'/%3E%3Cpath d='M9.200 9.700C9.200 5.900 15 6 15 9.500 15 11.800 12 11.600 12 14.200M12 16v2.200' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -630,4 +637,54 @@ button.share:is(:hover, [aria-expanded="true"]) {
   height: 27px;
   margin-left: 0;
   font-weight: 400;
+}
+/* The colours and the icons to choose: the field is there, unseen, for the keyboard. */
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.looks legend {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.looks label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.looks label:hover {
+  border-color: var(--rule);
+}
+.looks label:is(:has(:checked), .chosen) {
+  border-color: var(--main);
+}
+.looks label:has(:focus-visible) {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
+.looks input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.looks .color {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+/* Any colour. */
+.looks .own .color {
+  background: conic-gradient(#e33, #ea3, #3b5, #3ad, #64e, #d3a, #e33);
 }

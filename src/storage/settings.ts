@@ -3,6 +3,7 @@ import type { Group } from "../domain/people.ts";
 import type { Products } from "../domain/products/product.ts";
 import type { Rule } from "../domain/products/rules.ts";
 import type { Device } from "../tricount/api.ts";
+import type { Card } from "../ui/look.ts";
 import { readOne, write } from "./database.ts";
 
 export interface Settings {
@@ -19,6 +20,10 @@ export interface Settings {
   tried: number;
   /** Whether PDFs are copied in the downloads folder. */
   savePdfs: boolean;
+  /** That of buttons and links: "#00665a". */
+  color: string;
+  /** That of the icon. */
+  card: Card;
 }
 
 export const readSetting = <K extends keyof Settings>(key: K): Promise<Settings[K] | undefined> =>

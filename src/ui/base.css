@@ -51,8 +51,8 @@ button.main {
   color: #fff;
 }
 button.main:hover:enabled {
-  border-color: #004d44;
-  background: #004d44;
+  border-color: color-mix(in srgb, var(--main) 75%, #000);
+  background: color-mix(in srgb, var(--main) 75%, #000);
 }
 :focus-visible {
   outline: 2px solid var(--dark);

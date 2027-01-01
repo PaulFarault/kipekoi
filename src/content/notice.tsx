@@ -11,7 +11,7 @@ export function hideNotice(): void {
 }
 
 /** Tells what went wrong, until it is closed. */
-export function showError(error: Error): void {
+export function showError(error: Error, color: string): void {
   hideNotice();
   const { host, root } = shadowHost(styles);
   const isForUser = error instanceof SiteError;
@@ -31,6 +31,7 @@ export function showError(error: Error): void {
     </div>,
     root,
   );
+  host.style.setProperty("--main", color);
   host.popover = "manual"; // above the site, whatever it does
   document.body.append(host);
   host.showPopover();

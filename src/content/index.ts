@@ -16,12 +16,18 @@ import {
   transactionOfRow,
 } from "../intermarche/receipt-list.ts";
 import { askBackground, type KnownList, type SiteService, serve } from "../messages.ts";
+import { DEFAULT_COLOR } from "../ui/look.ts";
 import { type Badge, ListOverlay } from "./list-overlay.tsx";
 import { hideNotice, showError } from "./notice.tsx";
 import { closeReviewWindow, openReviewWindow } from "./review-window.tsx";
 import { sendAsPage } from "./site-requests.ts";
 
-let known: KnownList = { isReady: false, transactions: [], receipts: [] };
+let known: KnownList = {
+  isReady: false,
+  transactions: [],
+  receipts: [],
+  color: DEFAULT_COLOR,
+};
 let loading: string | null = null; // the key of the row being downloaded
 let isShown = false; // whether the list was seen, since the page was loaded
 const overlays = new WeakMap<HTMLElement, ListOverlay>();
@@ -91,7 +97,7 @@ async function downloadAndOpen(row: Row, transaction: Transaction): Promise<void
     openReviewWindow(row, refresh);
   } catch (error) {
     console.error(error);
-    showError(error as Error);
+    showError(error as Error, known.color);
   }
 }
 

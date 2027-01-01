@@ -85,8 +85,8 @@ button.main {
   color: #fff;
 }
 button.main:hover:enabled {
-  background: #004d44;
-  border-color: #004d44;
+  background: color-mix(in srgb, var(--main) 75%, #000);
+  border-color: color-mix(in srgb, var(--main) 75%, #000);
 }
 button.link {
   padding: 4px 6px;

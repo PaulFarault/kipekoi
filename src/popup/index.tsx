@@ -4,6 +4,7 @@ import { type AppState, isReady } from "../domain/app-state.ts";
 import { formatList } from "../domain/format.ts";
 import { isOnSite, isReceiptsTab, RECEIPTS_TAB } from "../intermarche/addresses.ts";
 import { loadState } from "../storage/app-state.ts";
+import { applyLook } from "../ui/apply-look.ts";
 
 function Popup({ state }: { state: AppState | null }) {
   if (!state || !isReady(state)) {
@@ -45,6 +46,7 @@ async function openReceipts(): Promise<void> {
   window.close();
 }
 
+await applyLook();
 const state = await loadState().catch((error) => {
   console.error(error);
   return null;

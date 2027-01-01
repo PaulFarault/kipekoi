@@ -2,6 +2,7 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { RECEIPTS_TAB } from "../intermarche/addresses.ts";
+import { applyLook } from "../ui/apply-look.ts";
 import { GroupsPage } from "./groups-page.tsx";
 import { PrivacyPage } from "./privacy-page.tsx";
 import { ProductsPage } from "./products-page.tsx";
@@ -77,4 +78,5 @@ function Pages() {
   );
 }
 
+await applyLook();
 render(<Pages />, document.body);

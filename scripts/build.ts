@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { type BuildOptions, context } from "esbuild";
+import { CARDS, type Card, iconOf, paintedIcon } from "../src/ui/look.ts";
 
 const PAGES = ["review", "settings", "popup"];
 /** pdf.js is used as published, so that Mozilla recognises it. */
@@ -57,6 +58,7 @@ await Promise.all([
   ...PDFJS_FILES.map((file) =>
     cp(`node_modules/pdfjs-dist/${file}`, `dist/pdfjs/${file.split("/").at(-1)}`),
   ),
+  ...Object.keys(CARDS).map((card) => writeIcon(card as Card)),
   cp("LICENSE", "dist/licenses/kipekoi.txt"),
   cp("node_modules/preact/LICENSE", "dist/licenses/preact.txt"),
   cp("node_modules/pdfjs-dist/LICENSE", "dist/licenses/pdfjs.txt"),
@@ -64,6 +66,11 @@ await Promise.all([
 ]);
 if (process.argv.includes("--watch")) await Promise.all(contexts.map((build) => build.watch()));
 else await Promise.all(contexts.map((build) => build.dispose()));
+
+async function writeIcon(card: Card): Promise<void> {
+  const svg = await readFile("src/icon.svg", "utf8");
+  await writeFile(`dist/${iconOf(card)}`, paintedIcon(svg, card));
+}
 
 /** Firefox keeps the former styles after an update, unless their address changes. */
 async function writePage(page: string): Promise<void> {

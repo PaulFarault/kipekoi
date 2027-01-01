@@ -7,6 +7,8 @@ export interface KnownList {
   isReady: boolean;
   transactions: Transaction[];
   receipts: KnownReceipt[];
+  /** That of the buttons. */
+  color: string;
 }
 
 /** What the background does for the pages of the extension and its scripts on the site. */
