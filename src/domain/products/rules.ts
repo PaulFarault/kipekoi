@@ -1,151 +1,95 @@
 import type { UsualShare } from "./product.ts";
 
-/**
- * What tells the category of a product, and who it is usually for, from its printed name.
- * The first matching rule wins.
- */
-export const RULES: [category: string, share: UsualShare, pattern: string][] = [
-  ["Mouchoirs", "everyone", String.raw`\bMOUCH\b|MOUCH\.`],
-  ["Papier toilette", "everyone", String.raw`\bPH\b`],
-  ["Essuie-tout", "everyone", String.raw`\bET\b.*(BLANC|CLAS|COMPACT)|T\.BUDGET ET|ESSUIE TOUT`],
-  ["Lessive", "everyone", String.raw`\bLESS\b|LESSIVE`],
-  ["Vaisselle", "everyone", `^SUN |NETTOYANT LAVE|SEL LAVE|LIQ VSL|LVSL|TAB TT/1`],
-  [
-    "Ménage",
-    "everyone",
-    `EPONGE|CANARD FRESH|DEBOUCH|VENTOUSE|ANTAN VINAIGRE|ACIDE CITRI|LING DESINF|LINGET DESIN|LING SOLEIL`,
-  ],
-  ["Cuisine et sacs", "everyone", `SAC POUB|^(CABAS|Cabas)|SAC SOUPLE|PAPIER CUISSON`],
-  ["Cuisine et sacs", "everyone", String.raw`POCHE PATISS|PAP\.KRAFT`],
-  ["Savon", "everyone", String.raw`LAV\.MAIN|LAV\.MN`],
-  ["Savon", "everyone", String.raw`RECH\.SAVO`],
-  [
-    "Bricolage et piles",
-    "everyone",
-    String.raw`PILE\.ALCA|ADHESIF|AMP LED|BIC BRIQ|GLUE|SCOTCH|PATE FIXER`,
-  ],
-  ["Ménage", "everyone", `^WATERWIPES`],
-  [
-    "Hygiène",
-    "payer",
-    `CADUM|DUREX|ELMEX|SIGNAL|VADEMEC|GILLETTE|PHILIPS LAMES|LABELL BAD|ALCOOL 70|LINGETTE`,
-  ],
-  [
-    "Épices et bases",
-    "everyone",
-    String.raw`^DUCROS|SUCRE DEMI|VINAIGRE ALCO|\bPOIVRE MOUL|\bSEL (FIN|GROS)|\bHUILE?\b(?!.*(THON|SARD|TOMATE))|\bFARINE BLE`,
-  ],
-  [
-    "Sauces et condiments",
-    "everyone",
-    String.raw`MOUTARDE|MAYO FINE|AMORA MAYO|KETCHUP|SAUCE SOJA|SCE BURGER|VINAIGRT|SCE SALAD|SAUCE CAESAR|JUS CITRON|CORNI\b|CORNICHON|BOUILLON`,
-  ],
-  [
-    "Ail, oignons et herbes",
-    "everyone",
-    String.raw`^AIL |\bOIGNON|ECHALOTE|THYM|ELOI BASILIC|CIBOULET$|^BASILIC`,
-  ],
-  ["Sauces et condiments", "payer", String.raw`WORCESTER|ROUILLE|GRAIS\.CND|GRAISSE CANARD`],
-  ["Lait", "everyone", `^LACTEL|^MERCI LAIT|^CQLP LAIT|^CQUI LE PAT LAIT`],
-  ["Beurre", "everyone", `BEURRE (DX|MOULE)|PAT BEURRE`],
-  ["Café", "everyone", String.raw`^MAL\.|^CN |ESPRESSO|DG LUNGO`],
-  [
-    "Alcool",
-    "payer",
-    String.raw`\bAOP (HT|MARG|ALS|C\.R|CHAB|CREM|MED|MONB|ROUSS|SAUM|ST|CHINON|VOUVRAY|AL P\.NOIR|BROUILLY)|CHENIN|AUXERRE|COGNAC|ALOUETTE|VIEUX PUIT|PROSECCO|\bGIN\b|GRIMBERGEN|^LEFFE|^IGP|RHUM|SAINT POURCAIN|MOUSSEUX|RICARD`,
-  ],
-  [
-    "Boissons",
-    "payer",
-    String.raw`\bJUS\b|\bPJ\b|\bCOLA|LIPTON|ORANGINA|SCHWEPPES|LIMONADE|TONIC|RED ?BULL|ENERG|CRISTALINE|CAPRI SUN|EL\.INF|SIROP|SMOOTHI|PAMP|JUS|LAIT AMANDE NO|ANDROS POMMES PRESSE|POMME SANS S|COUPEL|MULTIPA`,
-  ],
-  ["Végétal", "payer", String.raw`^HAPP|VEGETAL|^O\.KISS`],
-  ["Glaces", "payer", `MAGNUM|IVORIA`],
-  [
-    "Plats préparés et soupes",
-    "payer",
-    String.raw`LASAGNES|PIZZA (?!FINE)|PAELLA|COUSCOUS|CASSOULET|CHOUCROUTE|CANNELLONI|PARMENTIER|TARTIFLETTE|TOMATES FARCIES|ALIGOT|GRATIN|QUICHE|\bNEM\b|VAPEUR|CANTONAIS|RIZ SAUTE|PIEMONTAISE|RATATOUIL|SALAD |SALADE (BOWL|L')|SDW|WRAP|PANUOZZO|LIEB|SOUPE|MOULINE LEG|RANOU BOX|CURRY BUTTER|EMINCE DE BOEUF|BRANDAD|ACRAS|ROULEAU|PATES CARB|CEVICHE|CROUSTIPATE|TARTE FEUILT|HARIC\.LING|ENTREMETS|CROQ\.TENDR|TRAITEUR|YUM-IT|MIC\.OND`,
-  ],
-  [
-    "Poisson",
-    "payer",
-    `SAUMON|TRUITE|THON|CREVETTE|MOULES DE|MAQUEREAU|ANCHOIS|ROUGET|SURIMI|BOULOT|SARD|RILLETTE SAR|CORAYA|TARTI CAVIA`,
-  ],
-  ["Œufs", "everyone", `(?<!PDT )OEUF`],
-  [
-    "Charcuterie",
-    "payer",
-    String.raw`\bJ(BN|B|AMBON|BON)\b|SAUCISSON|SCI?SS?S?ON|SCSON|SCSN|CHORIZO|BACON|LARDON|LARD\.|COPPA|SPECK|SERANO|GRISON|GUANC|BRESAOLA|PANCET|NEGRONI|TERRINE|TER CAMP|PATE (GD|PRC|FOIE)|GROS PATE|PERSILLE DE|P\.CROUTE|RILL?E?T|MOUSSE CANAR|COUENNE|MORTAD|IFRESHI|ALLUM|MAXI CUBE|PINTAD MORI|PC GOURMET|PAVE POIVRE|POITR|MONIQUE RANOU|BLC POULET`,
-  ],
-  [
-    "Viande",
-    "payer",
-    String.raw`\bV\.?BOV|\b(VB|VP|LG|LNA|VBOV)\b|CHAR SH|COTES|COTELETTES|CÔTELETTES|CREPINETTE|HACHE VRAC|HALOPACK|POT AU FEU|SAUCISSE|SCISSE|SCSSES|CUISS|FILET MIGNON|FILET PLT|PLT FERM|CORDON BLEU`,
-  ],
-  [
-    "Fromage",
-    "payer",
-    String.raw`MOZZ|PARM|GRANA|COMTE|TOMME|TOME |CANTAL|EMMENTAL|DES EMMENT|RACL|MORBIER|BRIE |BREBIS|CHEVRE|CHEDDA|REBLOCHON|NECTAIR|OSSAU|MIMOLETTE|EDAM|SHROPSHIRE|SCAMORZA|PECORINO|MASCARPONE|BABYBEL|CROKSEL|COEUR DE SAVO|BUCHE|STE MAURE|FROMAGE LS|\bCHAB\.GOUT|\bMEULE\b`,
-  ],
-  [
-    "Crèmerie",
-    "payer",
-    String.raw`\bYRT|YAOURT|YOP|\bYT\b|SKYR|\bFF NAT|FROM(AGE)? BL|FRGE|CREME? |CREM |BOX BRIDELICE|CR\.FR|(?<!KOALA )LAIT |LACTEL|BRIDELICE|ACTIVIA|TIRAMISU|SPE LAIT|\bUF FER`,
-  ],
-  [
-    "Pain",
-    "payer",
-    String.raw`PAIN|BAGUETTE|TRADITION$|BOULE BIO|KRISPROLLS|CONSTANCE|POLKA|BAG A BASE|SESAM|SDW\.COMPLET`,
-  ],
-  [
-    "Pâtes, riz et pâtes à cuire",
-    "payer",
-    String.raw`RUMMO|RIGATONI|BANGKOK|MAFALD|EL[IE]COID|PAPPARD|SEMI DI|TAGLIA|FEUILLE LASA|GIRASOLI|TORTELL|PASTA DI|RIZ|SHANGAIT|PINSA|PATE PIZZA|P\.BRISEE|BRICK|GALETTES? (BLE|BRET)|GALET\.BLE`,
-  ],
-  [
-    "Sauces pour pâtes",
-    "payer",
-    String.raw`PESTO|ARRABB|SCE PROV|TOMACOULI|CONC\.TOMAT|PUREE TOMATE|PULPE TOMAT|SAUCE TOMAT|TOMATES (PELES|SEC)|TOMATE (SECH|&)|SAUCE (CHAMP|A L)`,
-  ],
-  [
-    "Sucré et apéritif",
-    "payer",
-    String.raw`KINDER|NUTELLA|KOALA|EXTRA MOELN|ROCHERS|CRAKERS|TARTELETTES|MILKA|LION|M&M|HARIBO|LUTTI|BONBON|OURSON|KIT KAT|KIND\.|DINOSAURUS|MADELEINE|GALET\.MOEL|GAUFRETTES|CIGARETTES|TUILES|FLORENTINES|ROSES SABLE|DESSERT CORSE|CREPES|CHIPS|BRETS|BELIN|CAJOU|NOIX$|STICKS|GUIM|FANTOMAS|CROUT\.|CROUTONS|MUESLI|CRUESLI|DES\.FRT|DESS\.FRT|PUREE POM|SSA|OLIVES|HOUMOUS|GUACAMOLE|TZATZIKI|BLINI|MOUSSE`,
-  ],
-  [
-    "Fruits",
-    "payer",
-    `ANANAS|BANANE|CITRON|LIME |CERISE BARQ|FRAISE|FRAMBOISE|MANGUE|NECTARINE|PASTEQUE|PECHE|POMME |PRUNE|FRUITS ET`,
-  ],
-  [
-    "Légumes",
-    "payer",
-    String.raw`TOMATE|AVOCAT|SALADE|LAITUE|MACHE|MACH/|JEUNE|ROQUE|SUCRINE|POIS CHICHE|CAROTTE|COURGETTE|CONCOMBRE|CELERI|BROCOLI|CHAMPIGNON|MORILLES|CHOU |NAVET|POIREAU|RADIS|PDT |EPINARD|HARIC|\bHAR\b|HAR\.|ASPERGE|ASPRG|MAIS|FRITES|MC CAIN|CRUD |FEUILLES DE MA`,
-  ],
-  [
-    "Non alimentaire",
-    "payer",
-    `SAC A DOS|SERVIETTE|VERRIER|FANTAIS|BOUGIE|CABAS|Cabas|CARTERIE|MULES|POKEMON|FLEUR OU`,
-  ],
-  // Less certain: only tells the category.
-  ["Fromage", "ask", String.raw`GRUYERE|MARCELLIN|MONT D OR|ST MORET|\bFGE\b|^DC-FROMAGE`],
-  [
-    "Charcuterie",
-    "ask",
-    String.raw`ROSETTE|SCISSN|JMBC|MAGRET|MGT CANARD|TERR\.|HERTA LBP|CHARCUTERIE`,
-  ],
-  ["Viande", "ask", String.raw`ESCALOPE|PAUPIETTE|STEAK|BLANQUETTE|TOULOUSE|POULET|BOEUF|\bPORC\b`],
-  ["Pâtes, riz et pâtes à cuire", "ask", `PENNE|COQUILLETTE|LINGUINE|SPAGHET`],
-  ["Légumes", "ask", String.raw`HRCTS|\bHV\b`],
-  ["Pain", "ask", `HARRYS|BAGUET|PANUOZZO`],
-  [
-    "Sucré et apéritif",
-    "ask",
-    String.raw`COOKIE|GRANOLA|GRAN\.PKT|\bMAD\b|PISTACHE|AMANDES|FLOCONS|TARAMA|SAMOSA|BISCUIT|CHOCO`,
-  ],
-  ["Crèmerie", "ask", `VELOUTE NAT`],
-  ["Fruits", "ask", `CLEMENTINE|ORANGE|KIWI|POIRE|RAISIN|MELON|ABRICOT`],
-  ["Plats préparés et soupes", "ask", String.raw`FLAMMENKUECHE|CASS\.CASTEL|SOUP|DIOT|TRAITEUR`],
-  ["Cuisine et sacs", "ask", `HANDYBAG`],
-  ["Boissons", "ask", String.raw`\bCIDRE\b`],
+/** A group of products, as users call it: those whose printed name has some words. */
+export interface Rule {
+  id: string;
+  name: string;
+  /** Any of them is enough. One may be several words: all of them must be there, in any order. */
+  words: string[];
+  share: UsualShare;
+}
+
+/** Shorter words are only found whole, or as a plural: "ph" isn't in "Philips". */
+const SHORTEST_START = 4;
+
+/** The words of a name, without accents nor punctuation. */
+export const tokensOf = (text: string): string[] =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll("œ", "oe")
+    .split(/[^a-z0-9&]+/)
+    .filter((word) => /[a-z0-9]/.test(word));
+
+/** One made from some words, named after them unless it has a name. */
+export const newRule = (words: string[], share: UsualShare): Rule => ({
+  id: crypto.randomUUID(),
+  name: words[0] ?? "",
+  words,
+  share,
+});
+
+/** The rules with this one, changed if it is there, or else first. */
+export const withOrAdded = (rules: Rule[], rule: Rule): Rule[] =>
+  rules.some(({ id }) => id === rule.id)
+    ? rules.map((other) => (other.id === rule.id ? rule : other))
+    : [rule, ...rules];
+
+/** What was typed, as the words of a rule: separated by commas. */
+export const wordsOf = (text: string): string[] => [
+  ...new Set(text.split(/[,;\n]/).flatMap((part) => tokensOf(part).join(" ") || [])),
 ];
+
+/** Labels aren't longer: the last word of these may be cut. */
+const CUT_AT = 20;
+
+/** Where a word is in a name, or -1. */
+const placeOf = (word: string, tokens: string[], isCut: boolean): number =>
+  tokens.findIndex(
+    (token, i) =>
+      token === word ||
+      (word.length === SHORTEST_START - 1 && token === `${word}s`) ||
+      (word.length >= SHORTEST_START && token.startsWith(word)) ||
+      (isCut &&
+        i === tokens.length - 1 &&
+        token.length >= SHORTEST_START &&
+        word.startsWith(token)),
+  );
+
+const SPLIT = new WeakMap<Rule, string[][]>();
+function splitWords(rule: Rule): string[][] {
+  const known = SPLIT.get(rule);
+  if (known) return known;
+  const split = rule.words.map(tokensOf).filter(({ length }) => length);
+  SPLIT.set(rule, split);
+  return split;
+}
+
+/**
+ * The rule for a product: the one found first in its name, as what it is comes before what it is
+ * made of: "jus d'orange", "pizza jambon". Then the one with the longest words, then the first.
+ */
+export function ruleFor(label: string, rules: Rule[]): Rule | null {
+  const tokens = tokensOf(label);
+  const isCut = label.length >= CUT_AT - 1; // the space before a cut word isn't printed
+  let best: Rule | null = null;
+  let first = Number.POSITIVE_INFINITY;
+  let longest = 0;
+  for (const rule of rules) {
+    for (const words of splitWords(rule)) {
+      const places = words.map((word) => placeOf(word, tokens, isCut));
+      if (places.includes(-1)) continue;
+      const place = Math.min(...places);
+      const length = words.reduce(
+        (sum, word, i) => sum + Math.min(word.length, tokens[places[i]].length), // one may be cut
+        0,
+      );
+      if (place > first || (place === first && length <= longest)) continue;
+      best = rule;
+      first = place;
+      longest = length;
+    }
+  }
+  return best;
+}

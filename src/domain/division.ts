@@ -2,7 +2,7 @@ import { type Assignment, assign, isShared } from "./assignment.ts";
 import type { Choice } from "./choice.ts";
 import { type Expense, expenseOf } from "./expense.ts";
 import { type ByName, everyoneIn, type Group, type Name, setOf } from "./people.ts";
-import type { Products } from "./products/product.ts";
+import type { Habits } from "./products/habits.ts";
 import type { Line, Receipt } from "./receipt.ts";
 import { type Ways, waysFor } from "./ways.ts";
 
@@ -20,22 +20,18 @@ export interface Division extends Expense {
   when: string;
 }
 
-export function divide(
-  receipt: Receipt,
-  choice: Choice,
-  { products, ...group }: Group & { products: Products },
-): Division {
+export function divide(receipt: Receipt, choice: Choice, state: Group & Habits): Division {
   const { lines } = receipt;
-  const everyone = everyoneIn(group);
+  const everyone = everyoneIn(state);
   // Somebody may have left, which doesn't change what is confirmed.
   const isHere = (name: Name) => Boolean(choice.final) || everyone.includes(name);
 
   const people =
-    choice.final ?? assign(lines, products, withoutMissing(choice.decided, everyone), group);
+    choice.final ?? assign(lines, state, withoutMissing(choice.decided, everyone), state);
   const ways = waysFor(lines, people, choice.decided, choice.ways);
-  const sharedLines = lines.filter(({ position }) => isShared(people[position], group.me));
+  const sharedLines = lines.filter(({ position }) => isShared(people[position], state.me));
   const whole = choice.whole && Object.keys(choice.whole).every(isHere) ? choice.whole : null;
-  const { total, shares } = expenseOf(lines, people, group.me, ways);
+  const { total, shares } = expenseOf(lines, people, state.me, ways);
   return {
     people,
     ways,
@@ -44,7 +40,7 @@ export function divide(
     parts: whole ? null : commonParts(sharedLines, people, ways),
     total,
     shares: whole ? nonZero(whole) : shares,
-    payer: choice.payer && isHere(choice.payer) ? choice.payer : group.me,
+    payer: choice.payer && isHere(choice.payer) ? choice.payer : state.me,
     when: `${choice.date ?? receipt.when.slice(0, 10)}${receipt.when.slice(10)}`,
   };
 }

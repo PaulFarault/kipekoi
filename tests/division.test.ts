@@ -11,6 +11,7 @@ import type { Line } from "../src/domain/receipt.ts";
 import { leftOver, type Way } from "../src/domain/ways.ts";
 import { ALL, choiceOf, ME, MEMBERS, PRODUCTS, RECEIPT, readyWith, stateWith } from "./example.ts";
 
+const HABITS = { rules: [], products: PRODUCTS };
 const GROUP = { me: ME, others: ["Bob", "Cid"] };
 const parts = (values: ByName): Way => ({ mode: "parts", values });
 const amounts = (values: ByName): Way => ({ mode: "amounts", values });
@@ -29,10 +30,10 @@ const expenseWith = (choice: Partial<Choice>) => {
 
 test("a discount follows its product, or is asked", () => {
   const { lines } = RECEIPT;
-  assert.deepEqual(assign(lines, PRODUCTS, {}, GROUP), { 1: ALL, 2: [ME], 3: [ME], 4: [ME] });
-  assert.deepEqual(assign(lines, PRODUCTS, { 3: ["Bob"] }, GROUP)[4], ["Bob"]);
+  assert.deepEqual(assign(lines, HABITS, {}, GROUP), { 1: ALL, 2: [ME], 3: [ME], 4: [ME] });
+  assert.deepEqual(assign(lines, HABITS, { 3: ["Bob"] }, GROUP)[4], ["Bob"]);
   const unknown = { ...lineOf(5, -10), label: "REMISE ARTICLE" };
-  assert.equal(assign([...lines, unknown], PRODUCTS, {}, GROUP)[5], null);
+  assert.equal(assign([...lines, unknown], HABITS, {}, GROUP)[5], null);
 });
 
 test("shares are exact to the cent, the user gets the spare one first", () => {

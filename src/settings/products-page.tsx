@@ -1,177 +1,181 @@
-import { useEffect, useRef, useState } from "preact/hooks";
-import { type CatalogProduct, type CatalogSection, catalogOf } from "../domain/products/catalog.ts";
-import {
-  type Products,
-  productOf,
-  type UsualShare,
-  withoutProduct,
-  withProduct,
-} from "../domain/products/product.ts";
-import { announceChange } from "../messages.ts";
-import { changeProducts, loadState } from "../storage/app-state.ts";
-import { readAll } from "../storage/database.ts";
-import { ProductRow, SHARES } from "./product-row.tsx";
+import { useRef, useState } from "preact/hooks";
+import { additionTo } from "../domain/products/addition.ts";
+import type { CatalogProduct } from "../domain/products/catalog.ts";
+import type { Habits } from "../domain/products/habits.ts";
+import { type UsualShare, withProduct } from "../domain/products/product.ts";
+import { newRule, type Rule } from "../domain/products/rules.ts";
+import { ProductRow } from "./product-row.tsx";
+import { SHARES } from "./share-menu.tsx";
+import { Filters, finderOf, Outcome, SearchField, useHabits } from "./use-habits.tsx";
 
-interface Search {
-  text: string;
-  share: UsualShare | null;
+const PAGE = 50;
+
+type Filter = [name: string, isIn: (product: CatalogProduct) => boolean];
+const ALL: Filter = ["Tous", () => true];
+const GROUP_FILTERS: Filter[] = [
+  ALL,
+  ["Aucun groupe", ({ rule }) => !rule],
+  ["Partage différent", ({ rule, isChosen }) => !!rule && isChosen],
+];
+const SHARE_FILTERS: Filter[] = [
+  ALL,
+  ["Partagé", ({ share }) => share === "everyone"],
+  ["Pour vous", ({ share }) => share === "payer"],
+  ["À choisir", ({ share }) => share === "ask"],
+];
+
+interface Props {
+  isShown: boolean;
+  onOpenGroup(id: string): void;
 }
 
-/** What is known of each product, by category, to change it for all receipts. */
-export function ProductsPage({ isShown }: { isShown: boolean }) {
-  const [catalog, setCatalog] = useState<CatalogSection[] | null>(null);
-  const [search, setSearch] = useState<Search>({ text: "", share: null });
-  // The labels found. One whose share is changed stays displayed until the next search.
-  const [found, setFound] = useState(new Set<string>());
-  const [error, setError] = useState("");
+/** All the products, with what is ticked by default for each and why. */
+export function ProductsPage({ isShown, onOpenGroup }: Props) {
+  const inUse = useHabits(isShown);
+  const { habits, products, change } = inUse;
+  const [search, setSearch] = useState("");
+  const [group, setGroup] = useState(ALL);
+  const [usual, setUsual] = useState(ALL);
+  const [limit, setLimit] = useState(PAGE);
+  const list = useRef<HTMLUListElement>(null);
 
-  const latestSearch = useRef(search); // it may change while loading
-  const searchFor = (change: Partial<Search>) => {
-    latestSearch.current = { ...latestSearch.current, ...change };
-    setSearch(latestSearch.current);
-    setFound(labelsFound(catalog ?? [], latestSearch.current));
-  };
-  const load = async () => {
-    const [{ products }, receipts] = await Promise.all([loadState(), readAll("receipts")]);
-    const sections = catalogOf(products, receipts);
-    setCatalog(sections);
-    setFound(labelsFound(sections, latestSearch.current));
-  };
-  useEffect(() => {
-    if (!isShown) return;
-    const reload = () => {
-      if (document.hidden) return;
-      load().catch((failure) => {
-        console.error(failure);
-        setError(`Produits illisibles : ${failure.message}.`);
-      });
-    };
-    reload();
-    // Receipts may have been sorted in another tab.
-    document.addEventListener("visibilitychange", reload);
-    return () => document.removeEventListener("visibilitychange", reload);
-  }, [isShown]);
+  const isFound = finderOf(search);
+  const searched = products.filter(({ name, label, rule }) =>
+    isFound(`${name} ${label} ${rule?.name ?? ""}`),
+  );
+  const found = searched.filter((product) => group[1](product) && usual[1](product));
+  /** Each with what it would display, along with the other filter. */
+  const filtersOf = (filters: Filter[], other: Filter, chosen: Filter) => ({
+    filters: filters.map(([name, isIn]): [string, number] => [
+      name,
+      searched.filter((product) => isIn(product) && other[1](product)).length,
+    ]),
+    chosen: filters.indexOf(chosen),
+  });
 
-  const change = async (product: CatalogProduct, edit: (products: Products) => Products) => {
-    setError("");
-    try {
-      const products = await changeProducts(edit);
-      setCatalog((sections) => sections && withProductAgain(sections, product.label, products));
-      announceChange();
-    } catch (failure) {
-      console.error(failure);
-      setError(`« ${product.name} » n'a pas pu être modifié : ${(failure as Error).message}.`);
-    }
+  /** If a product left the list, the keyboard goes on with the one that takes its place. */
+  const goOn = (i: number) =>
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      const buttons = list.current?.querySelectorAll<HTMLElement>("button.share") ?? [];
+      buttons[Math.min(i, buttons.length - 1)]?.focus();
+    });
+  const changeProduct = async (
+    { label, name, share: old }: CatalogProduct,
+    values: { name?: string; share?: UsualShare },
+    i: number,
+  ) => {
+    const before = habits.products[label];
+    const { share } = values;
+    const isNew = share !== undefined && share !== old;
+    await change(
+      name,
+      (all) => ({ products: withProduct(all, label, values) }),
+      isNew
+        ? {
+            name,
+            text: `« ${name} » : ${SHARES[share]} par défaut.`,
+            undo: ({ products: { [label]: _, ...others } }) => ({
+              products: before ? { ...others, [label]: before } : others,
+            }),
+          }
+        : undefined,
+    );
+    if (share) goOn(i);
   };
-
-  const sections = catalog ?? [];
+  const labels = products.map(({ label }) => label);
+  const move = async ({ label, name }: CatalogProduct, rule: Rule, i: number) => {
+    const before = habits;
+    const { followers } = additionTo(habits, label, rule, labels);
+    const count = followers.length;
+    const others = count && ` ${count > 1 ? `${count} autres le suivent` : "Un autre le suit"}.`;
+    await change(name, (all) => additionTo(all, label, rule, labels).habits, {
+      name,
+      text: `« ${name} » est dans « ${rule.name} ».${others || ""}`,
+      undo: () => before,
+      link: { text: "Voir le groupe", onClick: () => onOpenGroup(rule.id) },
+    });
+    goOn(i);
+  };
+  const create = async ({ label, name, share }: CatalogProduct) => {
+    const rule = { ...newRule([], share === "ask" ? "everyone" : share), name: "Nouveau groupe" };
+    const edit = (all: Habits) => additionTo(all, label, rule, labels).habits;
+    if (await change(name, edit)) onOpenGroup(rule.id);
+  };
   return (
     <>
-      <h1>Produits</h1>
+      <h1>Articles</h1>
       <p>
-        Les articles de vos tickets. Ce que vous changez ici vaut pour tous les tickets, sauf les
-        articles déjà cochés ou décochés à la main et les tickets terminés.
+        Un article a le <strong>partage par défaut</strong> de son groupe, sauf si vous en
+        choisissez un autre ici. Vous pouvez toujours changer sur le ticket.
       </p>
-      <input
-        id="search"
-        type="search"
-        placeholder="Nom, code ou catégorie"
-        aria-label="Chercher un produit"
-        autocomplete="off"
-        spellcheck={false}
-        value={search.text}
-        onInput={(e) => searchFor({ text: e.currentTarget.value })}
+      <SearchField
+        text="Chercher un article ou un groupe"
+        value={search}
+        onInput={(value) => {
+          setSearch(value);
+          setLimit(PAGE);
+        }}
       />
-      <ShareFilter share={search.share} onChoose={(share) => searchFor({ share })} />
-      <p id="count" class="soft" role="status">
-        {catalog && countText(catalog, found.size)}
-      </p>
-      <p class="error" role="alert">
-        {error}
-      </p>
-      <div id="list">
-        {sections.map(({ category, products }) => (
-          <section key={category} hidden={!products.some(({ label }) => found.has(label))}>
-            <h2>{category}</h2>
-            <ul>
-              {products.map((product) => (
-                <ProductRow
-                  key={product.label}
-                  product={product}
-                  isHidden={!found.has(product.label)}
-                  onChange={(values) =>
-                    change(product, (all) => withProduct(all, product.label, values))
-                  }
-                  onReset={() => change(product, (all) => withoutProduct(all, product.label))}
-                />
-              ))}
-            </ul>
-          </section>
+      <Filters
+        title="Groupe"
+        {...filtersOf(GROUP_FILTERS, usual, group)}
+        onChoose={(i) => {
+          setGroup(GROUP_FILTERS[i]);
+          setLimit(PAGE);
+        }}
+      />
+      <Filters
+        title="Partage par défaut"
+        {...filtersOf(SHARE_FILTERS, group, usual)}
+        onChoose={(i) => {
+          setUsual(SHARE_FILTERS[i]);
+          setLimit(PAGE);
+        }}
+      />
+      {found.length > 0 && (
+        <p class="columns products soft" aria-hidden="true">
+          <span>Article</span>
+          <span>Groupe</span>
+          <span>Partage par défaut</span>
+        </p>
+      )}
+      <ul ref={list} class="rows products">
+        {found.slice(0, limit).map((product, i) => (
+          <ProductRow
+            key={product.label}
+            product={product}
+            onChange={(values) => changeProduct(product, values, i)}
+            rules={habits.rules}
+            onMove={(rule) => move(product, rule, i)}
+            onCreate={() => create(product)}
+          />
         ))}
-      </div>
+      </ul>
+      <p class="soft" role="status">
+        {!found.length &&
+          (products.length
+            ? "Aucun article."
+            : "Vos articles apparaîtront après un premier ticket.")}
+      </p>
+      {!found.length && searched.length > 0 && (
+        <button
+          type="button"
+          class="link"
+          onClick={() => {
+            setGroup(ALL);
+            setUsual(ALL);
+          }}
+        >
+          Retirer les filtres
+        </button>
+      )}
+      {found.length > limit && (
+        <button type="button" onClick={() => setLimit(limit + 2 * PAGE)}>
+          Afficher plus d'articles ({found.length - limit})
+        </button>
+      )}
+      <Outcome {...inUse} />
     </>
   );
 }
-
-interface ShareFilterProps {
-  share: UsualShare | null;
-  onChoose(share: UsualShare | null): void;
-}
-
-function ShareFilter({ share, onChoose }: ShareFilterProps) {
-  const options = [[null, "Tous"], ...Object.entries(SHARES)] as [UsualShare | null, string][];
-  return (
-    <fieldset id="filter" class="segments">
-      <legend>Partage par défaut</legend>
-      {options.map(([value, text]) => (
-        <label key={text}>
-          <input
-            type="radio"
-            name="split"
-            value={value ?? ""}
-            checked={value === share}
-            onChange={() => onChoose(value)}
-          />
-          {text}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
-const plain = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replaceAll("œ", "oe")
-    .replaceAll("Œ", "OE")
-    .toLowerCase();
-
-function labelsFound(sections: CatalogSection[], { text, share }: Search): Set<string> {
-  const words = plain(text).split(/\s+/).filter(Boolean);
-  const isFound = (product: CatalogProduct) => {
-    const content = plain(`${product.name} ${product.label} ${product.category}`);
-    return (!share || product.share === share) && words.every((word) => content.includes(word));
-  };
-  const products = sections.flatMap((section) => section.products);
-  return new Set(products.filter(isFound).map(({ label }) => label));
-}
-
-function countText(sections: CatalogSection[], count: number): string {
-  if (!sections.length) return "Les articles apparaîtront ici après votre premier ticket ventilé.";
-  if (!count) return "Aucun produit trouvé.";
-  return count === 1 ? "1 produit" : `${count} produits`;
-}
-
-/** At the same place, even if its name is another one. */
-const withProductAgain = (
-  sections: CatalogSection[],
-  label: string,
-  products: Products,
-): CatalogSection[] =>
-  sections.map((section) => ({
-    ...section,
-    products: section.products.map((product) =>
-      product.label === label ? { ...product, ...productOf(label, products) } : product,
-    ),
-  }));

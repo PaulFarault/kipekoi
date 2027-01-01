@@ -1,12 +1,14 @@
-import { guessProduct } from "./guess.ts";
+import { type Habits, shareOfRules } from "./habits.ts";
 import { readableName } from "./readable-name.ts";
+import { type Rule, ruleFor } from "./rules.ts";
 
 /** Who a product is usually for: everyone, whoever paid, or asked each time. */
 export type UsualShare = "everyone" | "payer" | "ask";
 
 /** What was chosen by hand for a product, for all receipts. */
 export interface ProductChoice {
-  split: UsualShare;
+  /** Unless it is that of the rules. */
+  split?: UsualShare;
   /** Its name, unless it is the one made from the label. */
   title?: string;
 }
@@ -18,43 +20,44 @@ export interface Product {
   label: string;
   name: string;
   share: UsualShare;
-  /** Whether its name or share isn't the one guessed. */
-  isChanged: boolean;
+  /** The rule about it, even if something else was chosen. */
+  rule: Rule | null;
+  /** Whether it was chosen for it, and isn't what its rule tells. */
+  isChosen: boolean;
 }
 
 export const productName = (label: string, products: Products): string =>
   products[label]?.title ?? readableName(label);
 
-export const usualShare = (label: string, products: Products): UsualShare =>
-  products[label]?.split ?? guessProduct(label).share;
-
-export function productOf(label: string, products: Products): Product {
-  const share = usualShare(label, products);
+export function productOf(label: string, habits: Habits): Product {
+  const rule = ruleFor(label, habits.rules);
+  const split = habits.products[label]?.split;
+  const usual = rule?.share ?? "ask";
   return {
     label,
-    name: productName(label, products),
-    share,
-    isChanged: products[label]?.title !== undefined || share !== guessProduct(label).share,
+    name: productName(label, habits.products),
+    share: split ?? usual,
+    rule,
+    isChosen: split !== undefined && split !== usual,
   };
 }
 
-/** The products once one was changed: a new name, only kept if it isn't the usual one, or share. */
+/** The products once one was changed. Only what isn't as usual is kept: the rest may still change. */
 export function withProduct(
-  products: Products,
+  habits: Habits,
   label: string,
   { name, share }: { name?: string; share?: UsualShare },
 ): Products {
-  const typed = name?.trim();
-  const title = name === undefined ? products[label]?.title : typed;
-  const isUsual = !title || title === readableName(label);
-  return {
-    ...products,
-    [label]: { split: share ?? usualShare(label, products), ...(!isUsual && { title }) },
+  const { products } = habits;
+  const title = name === undefined ? products[label]?.title : name.trim();
+  const split = share ?? products[label]?.split;
+  const isUsualName = !title || title === readableName(label);
+  const isUsualShare =
+    !split || (share !== undefined && share === shareOfRules(label, habits.rules));
+  const choice: ProductChoice = {
+    ...(!isUsualShare && { split }),
+    ...(!isUsualName && { title }),
   };
-}
-
-/** The products once one is as guessed again. */
-export function withoutProduct(products: Products, label: string): Products {
   const { [label]: _, ...others } = products;
-  return others;
+  return Object.keys(choice).length ? { ...others, [label]: choice } : others;
 }

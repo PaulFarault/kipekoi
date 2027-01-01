@@ -4,7 +4,10 @@ import { type Choice, STATUSES } from "./choice.ts";
 import { costOf } from "./follow-up.ts";
 import { matchMembers, withTricount } from "./membership.ts";
 import { type Name, setOf } from "./people.ts";
+import { habitsFrom, withoutNeedless } from "./products/habits.ts";
 import type { Products } from "./products/product.ts";
+import type { Rule } from "./products/rules.ts";
+import { usualRules } from "./products/usual-rules.ts";
 import type { Receipt } from "./receipt.ts";
 
 const FORMAT = "kipekoi-choices";
@@ -19,6 +22,10 @@ export interface ExportedChoices {
   version: typeof VERSION;
   me: Name;
   others: Name[];
+  /** Not in the files of the first versions. */
+  rules?: Rule[];
+  /** Instead of the rules, in those that followed. */
+  sharedCategories?: string[];
   products: Products;
   choices: Choice[];
 }
@@ -28,6 +35,7 @@ export const exportChoices = (state: AppState, receipts: Receipt[]): ExportedCho
   version: VERSION,
   me: state.me,
   others: state.others,
+  rules: state.rules,
   products: state.products,
   choices: withAmounts(state, receipts),
 });
@@ -58,10 +66,12 @@ export function importChoices(state: AppState, content: unknown) {
     if (here && here.status !== "review") kept++;
     else choices.set(choice.id, choice);
   }
-  const products = { ...state.products, ...file.products };
+  const hasRules = Boolean(file.rules ?? file.sharedCategories);
+  const { rules, products } = hasRules ? habitsFrom(file) : { ...file, rules: state.rules };
+  const habits = withoutNeedless({ rules, products: { ...state.products, ...products } });
   const { me, others } = imported;
   return {
-    state: { ...state, me, others, products, choices },
+    state: { ...state, me, others, ...habits, choices },
     added: file.choices.length - kept,
     kept,
   };
@@ -69,7 +79,10 @@ export function importChoices(state: AppState, content: unknown) {
 
 /** The choices of a file instead of those here. The Tricount stays, and so do its expenses. */
 export function replaceChoices(state: AppState, content: unknown, receipts: Receipt[]) {
-  const imported = importChoices({ ...state, products: {}, choices: new Map() }, content);
+  const imported = importChoices(
+    { ...state, rules: usualRules(), products: {}, choices: new Map() },
+    content,
+  );
   const choices = withAmounts(imported.state, receipts);
   return {
     ...imported,
@@ -85,7 +98,7 @@ function inTricount(file: ExportedChoices, state: AppState & { tricount: object 
   const owner = matchMembers([file.me], tricount.known)[file.me];
   if (owner && owner !== uuid) throw notRecognised(`choix de ${file.me}, pas de ${me}`);
   const choices = new Map(file.choices.map((choice) => [choice.id, choice]));
-  const before = { me: file.me, others: file.others, products: {}, choices, tricount: null };
+  const before = { ...state, me: file.me, others: file.others, choices, tricount: null };
   return { me, others, choices: [...withTricount(before, tricount, uuid).choices.values()] };
 }
 
@@ -129,7 +142,15 @@ const isPeople: Check = (x) => isListOf(isName)(x) && (x as unknown[]).length > 
 const isWay: Check = (x) =>
   isObject(x) && isOneOf(["parts", "amounts"])(x.mode) && isRecordOf(isCount)(x.values);
 const isProduct: Check = (x) =>
-  isObject(x) && isOneOf(["everyone", "payer", "ask"])(x.split) && isOptional(isName)(x.title);
+  isObject(x) &&
+  isOptional(isOneOf(["everyone", "payer", "ask"]))(x.split) &&
+  isOptional(isName)(x.title);
+const isRule: Check = (x) =>
+  isObject(x) &&
+  isName(x.id) &&
+  isName(x.name) &&
+  isListOf(isName)(x.words) &&
+  isOneOf(["everyone", "payer", "ask"])(x.share);
 const isChoice: Check = (x) =>
   isObject(x) &&
   isName(x.id) &&
@@ -156,6 +177,8 @@ function checkedFile(content: unknown): ExportedChoices {
   const file = content as unknown as ExportedChoices; // the rest is checked below
   const everyone = [file.me, ...file.others];
   check(setOf(everyone).length === everyone.length, "personnes en double");
+  check(isOptional(isListOf(isRule))(file.rules), "groupes");
+  check(isOptional(isListOf(isName))(file.sharedCategories), "catégories");
   check(isRecordOf(isProduct)(file.products), "produits");
   check(isListOf(isChoice)(file.choices), "choix");
   return file;

@@ -1,4 +1,5 @@
 import { BRANDS, NOISE, VOCABULARY, WORDS } from "./name-data.ts";
+import { tokensOf as tokensIn } from "./rules.ts";
 
 const CUT_AT = 20; // characters: labels are not longer
 
@@ -123,4 +124,11 @@ function completedWord(token: string): string {
     if (possible.every((word) => withoutAccents(word).startsWith(stem))) return possible[0];
   }
   return token.length < 4 ? "" : `${token.toLowerCase()}…`;
+}
+
+/** The word that tells the most what a product is: the first one that is neither a brand nor a size. */
+export function mainWord(label: string): string {
+  const { rest } = withoutBrand(label.replace(/^\*/, "").toUpperCase());
+  const isWord = (token: string) => /^[a-z]{3,}$/.test(token);
+  return tokensIn(rest).find(isWord) ?? tokensIn(label).find(isWord) ?? "";
 }

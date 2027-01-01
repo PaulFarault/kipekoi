@@ -37,6 +37,7 @@ export const MEMBERS: Member[] = [
 export const EMPTY: AppState = {
   me: "",
   others: [],
+  rules: [],
   products: {},
   choices: new Map(),
   tricount: null,
@@ -54,6 +55,7 @@ export const choiceOf = (values: Partial<Choice> = {}): Choice => ({
 export const stateWith = (...choices: Choice[]): AppState => ({
   me: ME,
   others: ["Bob", "Cid"],
+  rules: [],
   products: PRODUCTS,
   choices: new Map(choices.map((choice) => [choice.id, choice])),
   tricount: null,

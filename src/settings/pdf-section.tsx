@@ -6,7 +6,7 @@ import { useTask } from "./use-task.ts";
 /** Firefox only asks for it to those who want the files. */
 const DOWNLOADS: browser.permissions.Permissions = { permissions: ["downloads"] };
 
-export function AdvancedSection() {
+export function PdfSection() {
   const task = useTask();
   const [isSaving, setSaving] = useState(false);
   useEffect(() => {
@@ -33,7 +33,7 @@ export function AdvancedSection() {
 
   return (
     <section>
-      <h2>Avancé</h2>
+      <h2>PDF des tickets</h2>
       <label class="check">
         <input
           type="checkbox"

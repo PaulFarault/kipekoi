@@ -3,7 +3,7 @@ import type { Choice } from "./choice.ts";
 import type { Division } from "./division.ts";
 import type { Cents } from "./money.ts";
 import { type ByName, type Group, isOnly, type Name, setOf } from "./people.ts";
-import type { Products } from "./products/product.ts";
+import type { Habits } from "./products/habits.ts";
 import type { Line } from "./receipt.ts";
 import { leftOver } from "./ways.ts";
 
@@ -131,10 +131,10 @@ export function canFollow(
   choice: Choice,
   discount: Line,
   lines: Line[],
-  { products, ...group }: Group & { products: Products },
+  state: Group & Habits,
 ): boolean {
   const { decided } = withoutDecision(choice, discount);
-  return isShared(assign(lines, products, decided, group)[discount.position], group.me);
+  return isShared(assign(lines, state, decided, state)[discount.position], state.me);
 }
 
 /** The amounts to start from for the whole expense. */

@@ -115,13 +115,28 @@ test("a file has what each shared receipt cost, as it is now", () => {
 test("the choices of a file can replace all those here", () => {
   const confirmed = choiceOf({ status: "confirmed", final: { 1: ["Bob"] } });
   const here = withTricount(stateWith(confirmed, choiceOf({ id: "old" })), COLOC, "1");
-  const file = { ...fileOf(stateWith(choiceOf())), products: { PAIN: { split: "ask" } } };
+  const file = { ...fileOf(stateWith(choiceOf())), products: { PAIN: { split: "payer" } } };
   const { state, added, kept } = replaceChoices(here, file, [RECEIPT]);
   assert.deepEqual([added, kept], [1, 0]);
   assert.deepEqual([...state.choices.values()], [choiceOf({ total: RECEIPT.total })]);
-  assert.deepEqual(state.products, { PAIN: { split: "ask" } });
+  assert.deepEqual(state.products, { PAIN: { split: "payer" } });
   assert.deepEqual(state.tricount, here.tricount);
   assert.throws(() => replaceChoices(here, { ...file, version: 2 }, []), /version/);
+});
+
+test("the rules come with the choices, except from an old file", () => {
+  const rule = { id: "1", name: "Viande", words: ["boeuf"], share: "payer" as const };
+  const file = fileOf({ ...stateWith(), rules: [rule] });
+  assert.deepEqual(importChoices(EMPTY, file).state.rules, [rule]);
+  const { rules: _, ...old } = file;
+  const here = { ...EMPTY, rules: [{ ...rule, name: "Ici" }] };
+  assert.equal(importChoices(here, old).state.rules[0].name, "Ici");
+  const { rules } = importChoices(here, { ...old, sharedCategories: ["Pain"] }).state;
+  assert.deepEqual(
+    rules.filter(({ share }) => share === "everyone").map(({ name }) => name),
+    ["Pain"],
+  );
+  assert.throws(() => importChoices(here, { ...old, rules: [{ ...rule, words: "" }] }), /groupes/);
 });
 
 test("a file that isn't right is refused", () => {

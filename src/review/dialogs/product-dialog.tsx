@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { productOf, type UsualShare } from "../../domain/products/product.ts";
 import { readableName } from "../../domain/products/readable-name.ts";
 import { Dialog } from "../../ui/dialog.tsx";
+import { GroupSelect } from "../../ui/group-select.tsx";
 import type { ReviewModel } from "../review-model.ts";
 import { run } from "../sheet.tsx";
 
@@ -13,9 +14,10 @@ interface Props {
 
 /** The name of a product, and whether it is usually shared. For all receipts. */
 export function ProductDialog({ model, label, onClose }: Props) {
-  const product = productOf(label, model.state.products);
+  const product = productOf(label, model.state);
   const [name, setName] = useState(product.name);
   const [share, setShare] = useState<UsualShare>(product.share);
+  const [rule, setRule] = useState(product.rule);
   const nameField = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => nameField.current?.select(), []);
   return (
@@ -24,7 +26,8 @@ export function ProductDialog({ model, label, onClose }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           onClose();
-          run(model, () => model.changeProduct(label, { name, share }));
+          const group = rule?.id === product.rule?.id ? null : rule;
+          run(model, () => model.changeProduct(label, { name, share }, group));
         }}
       >
         <h1>Modifier l'article</h1>
@@ -54,6 +57,18 @@ export function ProductDialog({ model, label, onClose }: Props) {
             Reprendre
           </button>
         </p>
+        <div class="group">
+          Groupe
+          <GroupSelect
+            name={name}
+            rule={rule}
+            rules={model.state.rules}
+            onChange={(chosen) => {
+              setRule(chosen);
+              setShare(chosen.share);
+            }}
+          />
+        </div>
         <label class="check">
           <input
             type="checkbox"

@@ -1,6 +1,6 @@
 import type { Choice } from "./choice.ts";
 import type { Group, Name } from "./people.ts";
-import type { Products } from "./products/product.ts";
+import type { Habits } from "./products/habits.ts";
 
 /** A participant of the Tricount. */
 export interface Member {
@@ -22,8 +22,7 @@ export interface LinkedTricount extends TricountInfo {
 }
 
 /** All that was set and decided. */
-export interface AppState extends Group {
-  products: Products;
+export interface AppState extends Group, Habits {
   /** By receipt, even for some that aren't here yet. */
   choices: Map<string, Choice>;
   tricount: LinkedTricount | null;

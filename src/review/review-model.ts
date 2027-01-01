@@ -20,12 +20,15 @@ import { expenseOf } from "../domain/expense.ts";
 import { expenseFlaw, lineName } from "../domain/flaws.ts";
 import { asSentence, formatDate, formatEuros } from "../domain/format.ts";
 import { type ByName, everyoneIn, type Name, setOf } from "../domain/people.ts";
+import { additionTo } from "../domain/products/addition.ts";
+import { salesOf } from "../domain/products/catalog.ts";
 import { type UsualShare, withProduct } from "../domain/products/product.ts";
+import type { Rule } from "../domain/products/rules.ts";
 import type { Line, Receipt } from "../domain/receipt.ts";
 import type { Row } from "../intermarche/receipt-list.ts";
 import { announceChange, askBackground } from "../messages.ts";
-import { changeProducts, deleteChoice, loadState, saveChoice } from "../storage/app-state.ts";
-import { readOne } from "../storage/database.ts";
+import { changeHabits, deleteChoice, loadState, saveChoice } from "../storage/app-state.ts";
+import { readAll, readOne } from "../storage/database.ts";
 import { readSetting, writeSetting } from "../storage/settings.ts";
 import { USUAL_CATEGORY } from "../tricount/categories.ts";
 import { readNewPdfs } from "./open-receipt.ts";
@@ -153,10 +156,19 @@ export class ReviewModel {
     this.#changed();
   }
 
-  /** For all receipts. */
-  async changeProduct(label: string, change: { name: string; share: UsualShare }): Promise<void> {
-    const products = await changeProducts((all) => withProduct(all, label, change));
-    this.#setState({ ...this.state, products });
+  /** For all receipts. With the group it is put in, if it is. */
+  async changeProduct(
+    label: string,
+    change: { name: string; share: UsualShare },
+    rule: Rule | null,
+  ): Promise<void> {
+    const receipts = rule ? await readAll("receipts") : [];
+    const labels = [...salesOf(receipts).keys()];
+    const habits = await changeHabits((all) => {
+      const added = rule ? additionTo(all, label, rule, labels).habits : all;
+      return { ...added, products: withProduct(added, label, change) };
+    });
+    this.#setState({ ...this.state, ...habits });
     announceChange();
   }
 

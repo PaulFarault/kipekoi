@@ -1,34 +1,32 @@
-import { useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { formatDate, formatEuros } from "../domain/format.ts";
 import type { CatalogProduct } from "../domain/products/catalog.ts";
 import type { UsualShare } from "../domain/products/product.ts";
-
-export const SHARES: Record<UsualShare, string> = {
-  everyone: "À partager",
-  payer: "Pour moi",
-  ask: "À choisir",
-};
+import type { Rule } from "../domain/products/rules.ts";
+import { GroupSelect } from "../ui/group-select.tsx";
+import { SHARES, ShareMenu } from "./share-menu.tsx";
 
 interface Props {
   product: CatalogProduct;
-  isHidden: boolean;
+  rules: Rule[];
   onChange(values: { name?: string; share?: UsualShare }): Promise<void>;
-  onReset(): Promise<void>;
+  onMove(rule: Rule): void;
+  /** To put it in a new group. */
+  onCreate(): void;
 }
 
-export function ProductRow({ product, isHidden, onChange, onReset }: Props) {
-  const { label, name, share, isChanged } = product;
-  const field = useRef<HTMLInputElement>(null);
+export function ProductRow({ product, rules, onChange, onMove, onCreate }: Props) {
+  const { label, name, share, rule, isChosen } = product;
   const [typed, setTyped] = useState<string | null>(null); // until it is saved
   return (
-    <li hidden={isHidden}>
+    <li>
       <div>
         <input
-          ref={field}
           maxLength={80}
           autocomplete="off"
           spellcheck={false}
           aria-label={`Nom de ${label}`}
+          title={`Sur le ticket : ${label}. Cliquez pour renommer, videz pour reprendre le nom d'origine.`}
           value={typed ?? name}
           onInput={(e) => setTyped(e.currentTarget.value)}
           onChange={async (e) => {
@@ -44,42 +42,35 @@ export function ProductRow({ product, isHidden, onChange, onReset }: Props) {
             if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
           }}
         />
-        <p class="soft">
-          <code>{label}</code>
-          <span>{lastSale(product)}</span>
-        </p>
+        {product.last && (
+          <p class="soft">
+            <span title={lastSale(product)}>
+              {product.receiptCount > 1 ? `${product.receiptCount} tickets` : "1 ticket"}
+            </span>
+          </p>
+        )}
       </div>
-      <select
-        aria-label={`Partage de ${name}`}
-        value={share}
-        onChange={(e) => onChange({ share: e.currentTarget.value as UsualShare })}
-      >
-        {Object.entries(SHARES).map(([value, text]) => (
-          <option key={value} value={value} selected={value === share}>
-            {text}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        class={isChanged ? "reset" : "reset unused"}
-        title="Revenir au nom et au partage par défaut"
-        aria-label={`Valeurs par défaut pour ${name}`}
-        onClick={async () => {
-          await onReset();
-          field.current?.focus();
-        }}
-      >
-        ↺
-      </button>
+      <GroupSelect name={name} rule={rule} rules={rules} onChange={onMove} onCreate={onCreate} />
+      <div>
+        <ShareMenu name={name} state={share} onChange={(chosen) => onChange({ share: chosen })} />
+        {isChosen && rule && (
+          <button
+            type="button"
+            class="link as-group"
+            title={`« ${rule.name} » : ${SHARES[rule.share]} par défaut`}
+            onClick={() => onChange({ share: rule.share })}
+          >
+            Faire comme le groupe
+          </button>
+        )}
+      </div>
     </li>
   );
 }
 
-function lastSale({ receiptCount, last }: CatalogProduct): string {
+function lastSale({ last }: CatalogProduct): string {
   if (!last) return "";
   const { unitPrice, unit } = last.item;
   const price = `${formatEuros(unitPrice)}${unit === "kg" ? "/kg" : ""}`;
-  const count = receiptCount > 1 ? `, sur ${receiptCount} tickets` : "";
-  return `${price} le ${formatDate(last.when, { dateStyle: "short" })}${count}`;
+  return `La dernière fois : ${price}, le ${formatDate(last.when, { dateStyle: "short" })}.`;
 }

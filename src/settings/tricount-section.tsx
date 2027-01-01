@@ -183,7 +183,12 @@ function LinkedStep({ state, isFirst, onRead, onChangeTricount }: LinkedStepProp
         <strong>{tricount.title}</strong> : vous êtes <strong>{me}</strong>, avec{" "}
         {formatList(others)}.
       </p>
-      {isFirst && <p>C'est prêt : un bouton « Ventiler » apparaît devant chacun de vos tickets.</p>}
+      {isFirst && (
+        <p>
+          C'est prêt : un bouton « Ventiler » apparaît devant chacun de vos tickets. Avant de
+          commencer, vous pouvez choisir <a href="#groups">ce qui est coché par défaut</a>.
+        </p>
+      )}
       <TaskButton
         task={task}
         onPress={() => task.run(async () => onRead(await readTricount(tricount.link)))}

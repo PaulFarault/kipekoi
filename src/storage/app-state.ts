@@ -1,12 +1,14 @@
 import type { AppState } from "../domain/app-state.ts";
 import type { Choice } from "../domain/choice.ts";
-import type { Products } from "../domain/products/product.ts";
+import { type Habits, habitsFrom, type SavedHabits } from "../domain/products/habits.ts";
 import { readAll, readKeys, write } from "./database.ts";
 import { readSetting } from "./settings.ts";
 
 export async function loadState(): Promise<AppState> {
-  const [people, products, tricount, choices] = await Promise.all([
+  const [people, rules, sharedCategories, products, tricount, choices] = await Promise.all([
     readSetting("people"),
+    readSetting("rules"),
+    readSetting("sharedCategories"),
     readSetting("products"),
     readSetting("tricount"),
     readAll("choices"),
@@ -14,7 +16,7 @@ export async function loadState(): Promise<AppState> {
   return {
     me: people?.me ?? "",
     others: people?.others ?? [],
-    products: products ?? {},
+    ...habitsFrom({ rules, sharedCategories, products }),
     choices: new Map(choices.map((choice) => [choice.id, choice])),
     tricount: tricount ?? null,
   };
@@ -25,12 +27,18 @@ export const saveState = (state: AppState): Promise<void> =>
 
 function putState(
   stores: { settings: IDBObjectStore; choices: IDBObjectStore },
-  { me, others, products, tricount, choices }: AppState,
+  { me, others, rules, products, tricount, choices }: AppState,
 ): void {
   stores.settings.put({ me, others }, "people");
-  stores.settings.put(products, "products");
+  putHabits(stores.settings, { rules, products });
   stores.settings.put(tricount, "tricount");
   for (const choice of choices.values()) stores.choices.put(choice);
+}
+
+function putHabits(settings: IDBObjectStore, { rules, products }: Habits): void {
+  settings.put(rules, "rules");
+  settings.put(products, "products");
+  settings.delete("sharedCategories");
 }
 
 /**
@@ -49,19 +57,29 @@ export async function replaceState(state: AppState): Promise<void> {
 }
 
 /**
- * Changes the products, from those saved: another page may have changed some meanwhile.
- * Resolves with all of them.
+ * Changes what is usually shared, from what is saved: another page may have changed it meanwhile.
+ * Resolves with all of it.
  */
-export async function changeProducts(change: (products: Products) => Products): Promise<Products> {
-  let products: Products = {};
+export async function changeHabits(change: (habits: Habits) => Partial<Habits>): Promise<Habits> {
+  let habits = habitsFrom({});
   await write(["settings"], ({ settings }) => {
-    const request: IDBRequest<Products | undefined> = settings.get("products");
-    request.onsuccess = () => {
-      products = change(request.result ?? {});
-      settings.put(products, "products");
+    const read = <K extends keyof SavedHabits>(key: K): IDBRequest<SavedHabits[K]> =>
+      settings.get(key);
+    const rules = read("rules");
+    const sharedCategories = read("sharedCategories");
+    const products = read("products");
+    // Requests are answered in order: all are there.
+    products.onsuccess = () => {
+      habits = habitsFrom({
+        rules: rules.result,
+        sharedCategories: sharedCategories.result,
+        products: products.result,
+      });
+      habits = { ...habits, ...change(habits) };
+      putHabits(settings, habits);
     };
   });
-  return products;
+  return habits;
 }
 
 /** The picture is that of the expense, kept until the receipt is sorted again. */

@@ -7,7 +7,7 @@ import {
   samePeople,
   setOf,
 } from "./people.ts";
-import { type Products, usualShare } from "./products/product.ts";
+import { type Habits, usualShare } from "./products/habits.ts";
 import { wordPattern } from "./products/word-pattern.ts";
 import { type DiscountLine, type ItemLine, isItem, type Line } from "./receipt.ts";
 
@@ -41,7 +41,7 @@ export function discountedItems(discount: DiscountLine, items: ItemLine[]): Item
  */
 export function assign(
   lines: Line[],
-  products: Products,
+  habits: Habits,
   decided: Record<number, Name[]>,
   group: Group,
 ): Assignment {
@@ -51,7 +51,7 @@ export function assign(
   for (const { position, label } of items) {
     result[position] = decided[position]
       ? setOf(decided[position])
-      : usual[usualShare(label, products)];
+      : usual[usualShare(label, habits)];
   }
   for (const line of lines) {
     if (line.kind !== "discount") continue;

@@ -1,12 +1,13 @@
-/** The pages of the extension, in a tab: the settings and the products. */
+/** The pages of the extension, in a tab: the settings, the products and their groups. */
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { RECEIPTS_TAB } from "../intermarche/addresses.ts";
+import { GroupsPage } from "./groups-page.tsx";
 import { PrivacyPage } from "./privacy-page.tsx";
 import { ProductsPage } from "./products-page.tsx";
 import { SettingsPage } from "./settings-page.tsx";
 
-const MENU = { settings: "Réglages", products: "Produits" };
+const MENU = { settings: "Réglages", products: "Articles", groups: "Groupes" };
 const PAGES = { ...MENU, privacy: "Confidentialité et mentions" };
 type Page = keyof typeof PAGES;
 
@@ -17,6 +18,11 @@ function pageOfAddress(): Page {
 
 function Pages() {
   const [page, setPage] = useState(pageOfAddress);
+  const [target, setTarget] = useState<string | null>(null); // the group to open
+  const openGroup = (id: string) => {
+    setTarget(id);
+    location.hash = "groups";
+  };
   useEffect(() => {
     addEventListener("hashchange", () => {
       setPage(pageOfAddress());
@@ -44,12 +50,20 @@ function Pages() {
         </button>
       </nav>
       <main>
-        {/* Both stay there: what is typed isn't lost. */}
+        {/* They stay there: what is typed isn't lost. */}
         <div id="settings-page" hidden={page !== "settings"}>
           <SettingsPage />
         </div>
         <div hidden={page !== "products"}>
-          <ProductsPage isShown={page === "products"} />
+          <ProductsPage isShown={page === "products"} onOpenGroup={openGroup} />
+        </div>
+        <div hidden={page !== "groups"}>
+          <GroupsPage
+            isShown={page === "groups"}
+            target={target}
+            onTargetShown={() => setTarget(null)}
+            onOpenGroup={openGroup}
+          />
         </div>
         {page === "privacy" && <PrivacyPage />}
       </main>

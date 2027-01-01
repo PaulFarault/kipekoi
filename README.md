@@ -24,7 +24,7 @@ Cochez les articles, l'extension Firefox fait les comptes et crée la dépense.
 ## Ce que ça fait
 
 - **Un bouton « Ventiler »** devant vos tickets, sur le site d'Intermarché. Cochez, vérifiez, publiez.
-- **Vos habitudes sont retenues** : ce que vous partagez d'habitude est déjà coché.
+- **Vos habitudes sont retenues** : des groupes d'articles (lessive, fruits…), que vous modifiez, sont cochés par défaut ou non.
 - **Le total de chaque mois**, et ce qu'il vous a vraiment coûté, à côté de son nom.
 - **Parts égales ou non** : divisez en parts ou en montants, pour tout le ticket ou article par article.
 - **Vos achats personnels sont masqués** sur l'image du ticket jointe à la dépense.

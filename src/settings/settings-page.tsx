@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { type AppState, isReady } from "../domain/app-state.ts";
 import { loadState } from "../storage/app-state.ts";
-import { AdvancedSection } from "./advanced-section.tsx";
+import { PdfSection } from "./pdf-section.tsx";
 import { TransferSection } from "./transfer-section.tsx";
 import { TricountSection } from "./tricount-section.tsx";
 
@@ -23,7 +23,7 @@ export function SettingsPage() {
       {state && isReady(state) && (
         <>
           <TransferSection onImported={setState} />
-          <AdvancedSection />
+          <PdfSection />
         </>
       )}
     </>

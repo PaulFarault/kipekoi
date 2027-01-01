@@ -654,6 +654,23 @@ dialog::backdrop {
   height: 1.3em;
   margin: 0;
 }
+#product .group {
+  margin-top: 16px;
+}
+#product select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font:
+    15px system-ui,
+    sans-serif;
+}
 #categories {
   margin-top: 12px;
   display: grid;

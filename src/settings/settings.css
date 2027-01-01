@@ -1,5 +1,9 @@
 @import "../ui/base.css";
 
+:root {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5' fill='none' stroke='%235f636b' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
 [hidden] {
   display: none !important;
 }
@@ -210,59 +214,15 @@ p:empty {
   flex: none;
 }
 
-/* The products. */
-#search {
-  margin: 20px 0 10px;
+/* The products and the rules. */
+p + p.soft {
+  margin-top: 6px;
 }
-#count {
-  margin: 14px 0 20px;
+section > p + p.soft {
+  margin-top: 0; /* spaced by the section */
 }
-.segments {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 2px;
-  border: 2px solid var(--rule);
-  border-radius: 99px;
-}
-.segments legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.segments label {
-  position: relative;
-  display: block;
-  color: inherit;
-  cursor: pointer;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 99px;
-  font-size: 14px;
-  font-weight: 650;
-  text-align: center;
-  white-space: nowrap;
-}
-.segments label:hover {
-  color: var(--main);
-}
-.segments label:has(:checked) {
-  background: var(--main);
-  color: #fff;
-}
-.segments label:has(:focus-visible) {
-  outline: 2px solid var(--dark);
-  outline-offset: 2px;
-}
-#filter input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+input.search {
+  margin: 20px 0;
 }
 ul {
   margin: 0;
@@ -271,7 +231,7 @@ ul {
 }
 li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px 32px;
+  grid-template-columns: minmax(0, 1fr) 160px;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
@@ -279,8 +239,205 @@ li {
 li + li {
   border-top: 1px solid var(--rule);
 }
+.rows {
+  border-block: 1px solid var(--rule);
+}
+.rows:empty {
+  display: none;
+}
+.rows:empty + p {
+  margin: 20px 0 6px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.products.columns,
+.products > li {
+  grid-template-columns: minmax(0, 1fr) 205px 160px;
+}
+.products > li {
+  align-items: start;
+}
+.columns span + span {
+  padding-left: 10px;
+}
+.rows + p + button {
+  margin-top: 16px;
+}
+/* The search, and what adds to the list. */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+.toolbar input.search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.toolbar button {
+  flex: none;
+  height: 38px;
+  padding-block: 0;
+  font-size: 14px;
+}
+.filters {
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 2px;
+}
+.filters > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.columns {
+  margin-top: 20px;
+}
+.filters button {
+  padding: 3px 10px;
+  border-color: transparent;
+  background: none;
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 400;
+}
+.filters button:hover {
+  border-color: var(--rule);
+}
+.filters button span {
+  margin-left: 2px;
+  color: var(--soft);
+}
+.filters button[aria-pressed="true"] {
+  background: #f0f1f5;
+}
+/* One that hides something. */
+.filters button[aria-pressed="true"]:not(:first-child) {
+  background: #e2f1ee;
+  color: var(--main);
+}
+.filters button[aria-pressed="true"]:not(:first-child) span {
+  color: inherit;
+}
+p.soft.place {
+  margin-top: 28px;
+}
+/* A group: the row opens it. */
+button.open {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin-left: -10px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 400;
+  text-align: left;
+}
+button.open:hover {
+  background: #f0f1f5;
+}
+button.open strong {
+  margin-right: 10px;
+  font-weight: 650;
+}
+button.open .words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+li > .content {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 14px;
+  padding: 4px 0 12px;
+}
+.content .names {
+  display: block;
+  max-height: 130px;
+  overflow-y: auto;
+}
+.content .words-field {
+  margin-top: 4px;
+}
+button.link.remove {
+  color: #b00020;
+}
+/* The group of a product, like its share. */
+select.group {
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 24px 0 8px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--chevron) right 8px center / 10px no-repeat;
+  color: var(--dark);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select.group:hover {
+  border-color: var(--rule);
+}
+select.group.none {
+  color: var(--soft);
+}
+button.link.as-group {
+  white-space: nowrap;
+  margin-left: 10px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.words-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 190px;
+  margin-bottom: 6px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+}
+.words-field:focus-within {
+  border-color: var(--dark);
+}
+.word {
+  display: flex;
+  align-items: center;
+  padding-left: 9px;
+  border-radius: 7px;
+  background: #f0f1f5;
+  font-size: 14px;
+}
+.word button {
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  color: var(--soft);
+}
+.word button:hover {
+  color: #b00020;
+}
+.words-field input:not([type="radio"], [type="checkbox"]) {
+  flex: 1;
+  min-width: 130px;
+  height: 27px;
+  padding: 0 4px;
+  border: 0;
+  outline: 0;
+}
 /* Names look like text until they are pointed at. */
-#list input {
+.rows input:not([type="checkbox"]) {
   height: 30px;
   margin-left: -10px;
   padding: 0 8px;
@@ -288,15 +445,16 @@ li + li {
   font-weight: 650;
   text-overflow: ellipsis;
 }
-#list input:hover {
+.rows input:not([type="checkbox"]):hover {
   border-color: var(--rule);
 }
-#list input:focus {
+.rows input:not([type="checkbox"]):focus {
   border-color: var(--dark);
   outline: 0;
 }
 li p {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0 14px;
 }
@@ -305,31 +463,103 @@ code {
     12px / 1.6 ui-monospace,
     monospace;
 }
-select {
+/* What is chosen, with its picture. Looks like text until it is pointed at. */
+button.share {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  height: 34px;
-  padding: 0 8px;
-  border: 2px solid var(--rule);
-  border-radius: 10px;
-  background: #fff;
-  color: inherit;
-  font:
-    14px system-ui,
-    sans-serif;
-}
-select:hover {
-  border-color: var(--dark);
-}
-button.reset {
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  height: 36px;
+  padding: 0 24px 0 8px;
   border-color: transparent;
-  font-size: 18px;
-  line-height: 1;
+  border-radius: 10px;
+  background: var(--chevron) right 8px center / 10px no-repeat;
+  font-size: 14px;
+  font-weight: 400;
 }
-button.unused {
-  visibility: hidden;
+button.share:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--rule);
+}
+.share-menu {
+  position: absolute;
+  inset: auto;
+  width: 152px;
+  margin: 0;
+  padding: 5px; /* and its border */
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 20px #0003;
+}
+.share-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.share-menu button:focus {
+  background: #f0f1f5;
+}
+.share-menu button[aria-checked="true"] {
+  font-weight: 700;
+}
+.share-menu button[aria-checked="true"]::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin: 0 4px 3px auto;
+  border: solid var(--main);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.picture {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: center / contain no-repeat;
+}
+.picture.everyone {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2300665a'%3E%3Ccircle cx='9' cy='8' r='3.6'/%3E%3Cpath d='M2 19.5c0-4 3-6.2 7-6.2s7 2.2 7 6.2z'/%3E%3C/g%3E%3Cg fill='%2300665a' stroke='%2300665a' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M14.3 4.5a3.6 3.6 0 1 1 0 7c1.5-1.9 1.5-5.1 0-7zM18 19.5h4c0-4-2.4-6-6-6.2 1.3 1.4 2 3.400 2 6.2z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.picture.ask {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23a84300'/%3E%3Cpath d='M9.200 9.700C9.200 5.900 15 6 15 9.500 15 11.800 12 11.600 12 14.200M12 16v2.200' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+.picture.payer {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%237b7f88' stroke-width='1.8' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 19.500c0-4 3-6.200 7-6.200s7 2.200 7 6.200z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+/* Whatever is displayed, just above the footer. */
+.toast {
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 10px 16px;
+  translate: -50%;
+  border-radius: 10px;
+  background: var(--dark);
+  color: #fff;
+}
+.toast.error {
+  background: #b00020;
+}
+.toast button.link {
+  margin-left: 14px;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
 }
 
 /* The privacy. */
@@ -365,8 +595,39 @@ button.unused {
     border-left: 0;
     border-bottom: 3px solid transparent;
   }
-  li {
-    grid-template-columns: minmax(0, 1fr) 112px 32px;
-    gap: 8px;
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-bottom: 14px;
   }
+  /* The name, then its group and its share below. */
+  .products.columns,
+  .products > li {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 2px 12px;
+  }
+  .products > li > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .products.columns span:first-child {
+    display: none;
+  }
+  .products select.group,
+  .products.columns span:nth-child(2) {
+    margin-left: -10px;
+  }
+}
+/* Those of an open group look like fields. */
+.rows .content label input:not([type="checkbox"]) {
+  height: 38px;
+  margin-left: 0;
+  border: 2px solid var(--rule);
+}
+.rows .content label input:not([type="checkbox"]):focus {
+  border-color: var(--dark);
+}
+.rows .content .words-field input:not([type="checkbox"]) {
+  height: 27px;
+  margin-left: 0;
+  font-weight: 400;
 }
