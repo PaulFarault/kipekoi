@@ -7,6 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "scripts/try.sh",
     "build": "node scripts/build.ts",
     "watch": "node scripts/build.ts --watch",
     "types": "tsc",

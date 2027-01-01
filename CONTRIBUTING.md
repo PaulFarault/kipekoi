@@ -20,6 +20,10 @@ npm run build
 Dans Firefox, ouvrez `about:debugging#/runtime/this-firefox`, puis chargez `dist/manifest.json`.
 `npm run watch` reconstruit à chaque changement.
 
+Ou plus simplement, `npm start` l'ouvre dans un profil Firefox à part, sans toucher au vôtre. Vous y
+restez connecté à Intermarché d'une fois à l'autre, mais l'extension repart de zéro. Pour retrouver
+ses données : `npm start -- --keep`.
+
 Faites vos essais dans un Tricount créé pour ça, pas dans celui de vos colocs.
 
 ## Avant de proposer un changement
