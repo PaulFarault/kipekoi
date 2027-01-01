@@ -31,9 +31,9 @@ const printed = (cents: Cents): string => (cents / 100).toFixed(2);
  */
 export function parseReceipt(texts: string[]): Receipt {
   const rows = texts.map(singleSpaced);
-  const start = rows.findIndex((row) => row.startsWith("TEL:")) + 1;
+  const start = startOfLines(rows);
   const end = rows.findIndex((row) => COUNT.test(row));
-  if (!start || end < 0) throw new Error("disposition inconnue");
+  if (start < 0 || end < start) throw new Error("disposition inconnue");
 
   const { lines, paid, vatCodes, problems } = readLines(rows, start, end);
   const { count, change, vat, when, store, card } = readFooter(rows.slice(end));
@@ -64,6 +64,17 @@ export function parseReceipt(texts: string[]): Receipt {
   return { id, when, total, lines, rows: texts, card };
 }
 
+/**
+ * The first item, told by its price and VAT code: what is above depends on the store. An item
+ * that would be missed there is noticed, as the totals wouldn't match. -1 if there is none.
+ */
+function startOfLines(rows: string[]): number {
+  const first = rows.findIndex((row) => ITEM.test(row) || isMeasured(row));
+  return first > 0 && isMeasured(rows[first]) ? first - 1 : first; // its name is on the row above
+}
+
+const isMeasured = (row: string): boolean => QUANTITY.test(row) || WEIGHT.test(row);
+
 /** The items, discounts and payments, from the top to the number of articles. */
 function readLines(rows: string[], start: number, end: number) {
   const lines: Line[] = [];
@@ -84,7 +95,7 @@ function readLines(rows: string[], start: number, end: number) {
 
   for (let i = start; i < end; i++) {
     const row = rows[i];
-    if (row.startsWith("SIRET") || WITHOUT_EFFECT.test(row)) continue;
+    if (WITHOUT_EFFECT.test(row)) continue;
 
     const weight = row.match(WEIGHT);
     const measured = weight ?? row.match(QUANTITY);
