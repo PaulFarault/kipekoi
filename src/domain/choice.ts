@@ -58,6 +58,8 @@ export interface Choice {
   replaced?: string[];
   /** Somebody deleted its expense in the Tricount. */
   lost?: true;
+  /** That of the receipt, in files: shows its state in the list even if it isn't here. */
+  total?: Cents;
   /** Filed without being sorted: earlier versions could do that. */
   skipped?: true;
 }

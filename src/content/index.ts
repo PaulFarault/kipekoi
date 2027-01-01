@@ -55,15 +55,16 @@ function badgeOf(row: DisplayedRow, rows: DisplayedRow[]): Badge | null {
   if (rows.filter((other) => keyOf(other) === key).length > 1) return null;
   const receipt = receiptOfRow(row, known.receipts);
   const transaction = transactionOfRow(row, known.transactions);
-  if (!receipt && !transaction) return null;
+  const isHere = receipt?.isHere ?? false;
+  if (!isHere && !transaction) return null;
   const isLoading = loading === key;
   return {
     row,
     status: isLoading ? "loading" : (receipt?.status ?? "review"),
     cost: receipt?.cost ?? null,
-    isDisabled: isLoading || (!receipt && loading !== null),
+    isDisabled: isLoading || (!isHere && loading !== null),
     onPress: () => {
-      if (receipt) openReviewWindow(row, refresh);
+      if (isHere) openReviewWindow(row, refresh);
       else if (transaction) downloadAndOpen(row, transaction);
     },
   };

@@ -3,8 +3,8 @@ import test from "node:test";
 import { type AppState, isReady } from "../src/domain/app-state.ts";
 import { matchMembers, memberOfUser, withTricount } from "../src/domain/membership.ts";
 import { everyoneIn } from "../src/domain/people.ts";
-import { exportChoices, importChoices } from "../src/domain/transfer.ts";
-import { ALL, choiceOf, EMPTY, stateWith, throughFile } from "./example.ts";
+import { exportChoices, importChoices, replaceChoices } from "../src/domain/transfer.ts";
+import { ALL, choiceOf, EMPTY, RECEIPT, stateWith, throughFile } from "./example.ts";
 
 const KNOWN = [
   { uuid: "1", name: "Ana B." },
@@ -12,7 +12,7 @@ const KNOWN = [
   { uuid: "3", name: "Dan" },
 ];
 const COLOC = { link: "x", title: "Coloc", known: KNOWN };
-const fileOf = (state: AppState) => throughFile(exportChoices(state));
+const fileOf = (state: AppState) => throughFile(exportChoices(state, []));
 
 test("people are found among the members by name, unless chosen", () => {
   const members = [
@@ -90,6 +90,27 @@ test("imported choices follow the people of the Tricount", () => {
   assert.throws(() => importChoices(here, ofBob), /choix de Bob/);
 });
 
+test("a file has the totals of the receipts, but not the receipts", () => {
+  const file = throughFile(exportChoices(stateWith(choiceOf(), choiceOf({ id: "x" })), [RECEIPT]));
+  assert.deepEqual(file.choices, [choiceOf({ total: RECEIPT.total }), choiceOf({ id: "x" })]);
+  assert.doesNotMatch(JSON.stringify(file), /999888/); // the loyalty card
+  // Still there when exported again, without the receipt.
+  const { state } = importChoices(EMPTY, file);
+  assert.deepEqual(exportChoices(state, []).choices, file.choices);
+});
+
+test("the choices of a file can replace all those here", () => {
+  const confirmed = choiceOf({ status: "confirmed", final: { 1: ["Bob"] } });
+  const here = withTricount(stateWith(confirmed, choiceOf({ id: "old" })), COLOC, "1");
+  const file = { ...fileOf(stateWith(choiceOf())), products: { PAIN: { split: "ask" } } };
+  const { state, added, kept } = replaceChoices(here, file, [RECEIPT]);
+  assert.deepEqual([added, kept], [1, 0]);
+  assert.deepEqual([...state.choices.values()], [choiceOf({ total: RECEIPT.total })]);
+  assert.deepEqual(state.products, { PAIN: { split: "ask" } });
+  assert.deepEqual(state.tricount, here.tricount);
+  assert.throws(() => replaceChoices(here, { ...file, version: 2 }, []), /version/);
+});
+
 test("a file that isn't right is refused", () => {
   const file = fileOf(stateWith());
   const check = (values: object, error: RegExp) =>
@@ -102,6 +123,7 @@ test("a file that isn't right is refused", () => {
   for (const wrong of [
     { final: { 1: "Bob" } },
     { whole: { Ana: 0.5 } },
+    { total: "11.25" },
     { ways: { 1: { mode: "parts", values: { Ana: -1 } } } },
     { status: "confirmed" },
   ]) {

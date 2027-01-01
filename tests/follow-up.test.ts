@@ -2,8 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { type Choice, type Entry, reopened } from "../src/domain/choice.ts";
 import { divide } from "../src/domain/division.ts";
-import { costOf, followUp, obstacleTo, type TricountEntry } from "../src/domain/follow-up.ts";
+import {
+  costOf,
+  followUp,
+  knownReceipts,
+  obstacleTo,
+  type TricountEntry,
+} from "../src/domain/follow-up.ts";
 import { withTricount } from "../src/domain/membership.ts";
+import { receiptOfRow } from "../src/intermarche/receipt-list.ts";
 import { ALL, choiceOf, ME, MEMBERS, RECEIPT, readyWith, stateWith } from "./example.ts";
 
 /** Only the first line is shared. */
@@ -33,6 +40,31 @@ test("what a receipt cost is what was paid, less the shares of the others", () =
   assert.equal(cost({ whole: { Bob: 800 } }), 325);
   assert.equal(cost({ final: { 1: [ME], 2: [ME], 3: [ME], 4: [ME] } }), null);
   assert.equal(cost({ status: "review" }), null);
+});
+
+test("the list shows what was chosen for receipts that aren't here", () => {
+  const live = { ...entryOf("a"), names: {} };
+  const here = published(RECEIPT.id);
+  const known = knownReceipts(
+    [RECEIPT],
+    readyWith(
+      here,
+      { ...published("20260115-185700-1-2-3", { live }), total: 3116 },
+      choiceOf({ id: "20260115-185754-1-2-4", total: 854 }),
+      choiceOf({ id: "20260116-185754-1-2-5" }), // from a file without totals
+      choiceOf({ id: "x", total: 100 }),
+    ),
+  );
+  assert.deepEqual(
+    known.map(({ when, status, cost, isHere }) => [when, status, cost, isHere]),
+    [
+      [RECEIPT.when, "done", costOf(RECEIPT, here, readyWith(here)), true],
+      ["2026-01-15T18:57:00", "done", 3116 - 600, false],
+      ["2026-01-15T18:57:54", "review", null, false],
+    ],
+  );
+  // Two in the same minute: told apart by their totals.
+  assert.equal(receiptOfRow({ when: "2026-01-15T18:57", total: 854 }, known)?.status, "review");
 });
 
 test("published receipts follow what became of their expense", () => {

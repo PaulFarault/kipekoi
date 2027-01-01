@@ -1,18 +1,7 @@
-import type { Status } from "./domain/choice.ts";
-import type { Cents } from "./domain/money.ts";
+import type { KnownReceipt } from "./domain/follow-up.ts";
 import type { SiteSession } from "./intermarche/download-receipts.ts";
 import type { Row, Transaction } from "./intermarche/receipt-list.ts";
 import type { NewPdf } from "./storage/database.ts";
-
-/** A receipt already here, for the site's list. */
-export interface KnownReceipt {
-  /** YYYY-MM-DDTHH:MM:SS */
-  when: string;
-  total: Cents;
-  status: Status;
-  /** What it cost the user, once something is shared. */
-  cost: Cents | null;
-}
 
 export interface KnownList {
   isReady: boolean;

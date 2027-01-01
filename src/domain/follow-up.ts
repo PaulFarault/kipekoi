@@ -1,9 +1,9 @@
 import type { AppState, Member } from "./app-state.ts";
-import type { Choice, LiveExpense } from "./choice.ts";
+import type { Choice, LiveExpense, Status } from "./choice.ts";
 import { divide } from "./division.ts";
 import type { Expense } from "./expense.ts";
 import { type Cents, sum } from "./money.ts";
-import type { Receipt } from "./receipt.ts";
+import { type Receipt, whenOfId } from "./receipt.ts";
 
 /** An expense read from the Tricount. */
 export interface TricountEntry extends Omit<LiveExpense, "names"> {
@@ -71,14 +71,55 @@ export function costOf(receipt: Receipt, choice: Choice, state: AppState): Cents
   if (choice.status === "review" || choice.skipped) return null;
   const division = divide(receipt, choice, state);
   if (!division.sharedLines.length) return null;
-  const live = choice.entry?.live?.shares;
-  const sharesOfOthers = live
-    ? withoutKey(live, state.tricount?.members[state.me])
-    : withoutKey(division.shares, state.me);
-  return receipt.total - sum(sharesOfOthers);
+  return (
+    liveCostOf(receipt.total, choice, state) ??
+    receipt.total - sharesOfOthers(division.shares, state.me)
+  );
 }
 
-const withoutKey = (shares: Expense["shares"], key: string | undefined): Cents[] =>
-  Object.entries(shares)
-    .filter(([name]) => name !== key)
-    .map(([, cents]) => cents);
+/** The same from the Tricount only, or null if it doesn't tell. */
+function liveCostOf(total: Cents, { entry }: Choice, { me, tricount }: AppState): Cents | null {
+  const live = entry?.live?.shares;
+  return live ? total - sharesOfOthers(live, tricount?.members[me]) : null;
+}
+
+/** What is known of a receipt, for the site's list. */
+export interface KnownReceipt {
+  /** YYYY-MM-DDTHH:MM:SS */
+  when: string;
+  total: Cents;
+  status: Status;
+  /** What it cost the user, once something is shared. */
+  cost: Cents | null;
+  /** False if only its choice is, from a file: it must be downloaded to be opened. */
+  isHere: boolean;
+}
+
+export function knownReceipts(receipts: Receipt[], state: AppState): KnownReceipt[] {
+  const here = new Set(receipts.map(({ id }) => id));
+  const read = receipts.map((receipt) => {
+    const choice = state.choices.get(receipt.id);
+    return {
+      when: receipt.when,
+      total: receipt.total,
+      status: choice?.status ?? "review",
+      cost: choice ? costOf(receipt, choice, state) : null,
+      isHere: true,
+    };
+  });
+  const onlyChosen = [...state.choices.values()].flatMap((choice) => {
+    const { id, total, status } = choice;
+    const when = whenOfId(id);
+    if (here.has(id) || !when || total === undefined) return [];
+    const cost = status === "review" ? null : liveCostOf(total, choice, state);
+    return [{ when, total, status, cost, isHere: false }];
+  });
+  return [...read, ...onlyChosen];
+}
+
+const sharesOfOthers = (shares: Expense["shares"], me: string | undefined): Cents =>
+  sum(
+    Object.entries(shares)
+      .filter(([name]) => name !== me)
+      .map(([, cents]) => cents),
+  );

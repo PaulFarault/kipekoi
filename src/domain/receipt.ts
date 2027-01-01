@@ -40,3 +40,11 @@ export interface Receipt {
 }
 
 export const isItem = (line: Line): line is ItemLine => line.kind === "item";
+
+/** When a receipt was printed, from its id, or null if it isn't one. */
+export function whenOfId(id: string): string | null {
+  const match = id.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-/);
+  if (!match) return null;
+  const [, year, month, day, hour, minute, second] = match;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+}

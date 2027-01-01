@@ -1,6 +1,6 @@
 /** What pages can't do themselves, and what must go on without them. */
 import { isReady } from "../domain/app-state.ts";
-import { costOf } from "../domain/follow-up.ts";
+import { knownReceipts } from "../domain/follow-up.ts";
 import { isOnSite, ORIGIN } from "../intermarche/addresses.ts";
 import {
   announceChange,
@@ -57,15 +57,7 @@ async function getKnownList(): Promise<KnownList> {
   return {
     isReady: true,
     transactions: watcher.transactions,
-    receipts: receipts.map((receipt) => {
-      const choice = state.choices.get(receipt.id);
-      return {
-        when: receipt.when,
-        total: receipt.total,
-        status: choice?.status ?? "review",
-        cost: choice ? costOf(receipt, choice, state) : null,
-      };
-    }),
+    receipts: knownReceipts(receipts, state),
   };
 }
 

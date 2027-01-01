@@ -1,23 +1,31 @@
-import { useRef } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { AppState } from "../domain/app-state.ts";
-import { exportChoices, importChoices } from "../domain/transfer.ts";
+import { exportChoices, importChoices, replaceChoices } from "../domain/transfer.ts";
 import { announceChange } from "../messages.ts";
-import { loadState, saveState } from "../storage/app-state.ts";
+import { loadState, replaceState, saveState } from "../storage/app-state.ts";
+import { readAll } from "../storage/database.ts";
 import { TaskOutcome } from "./task-outcome.tsx";
 import { useTask } from "./use-task.ts";
+
+const REPLACE_QUESTION =
+  "Tous vos choix et produits actuels seront effacés, puis remplacés par ceux du fichier. Les dépenses déjà dans le Tricount y restent. Continuer ?";
 
 /** The choices, to and from a file. */
 export function TransferSection({ onImported }: { onImported(state: AppState): void }) {
   const task = useTask();
   const field = useRef<HTMLInputElement>(null);
+  const [isReplacing, setReplacing] = useState(false);
 
   const importFile = async (file: File) => {
     try {
-      const { state, added, kept } = importChoices(
-        await loadState(),
-        JSON.parse(await file.text()),
-      );
-      await saveState(state);
+      const here = await loadState();
+      const content = JSON.parse(await file.text());
+      const { state, added, kept } = isReplacing
+        ? replaceChoices(here, content, await readAll("receipts"))
+        : importChoices(here, content);
+      if (isReplacing && !confirm(REPLACE_QUESTION)) return "Rien n'a été changé.";
+      await (isReplacing ? replaceState(state) : saveState(state));
+      setReplacing(false);
       announceChange();
       onImported(state);
       const others = kept ? ` Déjà validés ici, donc inchangés : ${kept}.` : "";
@@ -29,11 +37,12 @@ export function TransferSection({ onImported }: { onImported(state: AppState): v
 
   return (
     <section>
-      <h2>Exporter</h2>
+      <h2>Exporter et importer</h2>
       <p>
         Vos choix restent dans ce navigateur, et disparaissent si vous désinstallez l'extension. Le
-        fichier contient les articles partagés de chaque ticket, les produits connus et ce qui a été
-        publié, mais pas le lien du Tricount.
+        fichier contient, pour chaque ticket trié, sa date, son total, les articles partagés et ce
+        qui a été publié, ainsi que les produits connus. Il ne contient ni les tickets, ni votre
+        carte de fidélité, ni le lien du Tricount.
       </p>
       <button type="button" onClick={() => task.run(saveFile)}>
         Exporter les choix
@@ -41,6 +50,14 @@ export function TransferSection({ onImported }: { onImported(state: AppState): v
       <button type="button" onClick={() => field.current?.click()}>
         Importer…
       </button>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={isReplacing}
+          onChange={(e) => setReplacing(e.currentTarget.checked)}
+        />
+        {" À l'import, remplacer tous mes choix actuels"}
+      </label>
       <input
         ref={field}
         type="file"
@@ -58,7 +75,7 @@ export function TransferSection({ onImported }: { onImported(state: AppState): v
 }
 
 async function saveFile(): Promise<string> {
-  const content = exportChoices(await loadState());
+  const content = exportChoices(...(await Promise.all([loadState(), readAll("receipts")])));
   const file = new Blob([JSON.stringify(content, null, 1)], { type: "application/json" });
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
