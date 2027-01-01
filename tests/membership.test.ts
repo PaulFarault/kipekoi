@@ -99,6 +99,19 @@ test("a file has the totals of the receipts, but not the receipts", () => {
   assert.deepEqual(exportChoices(state, []).choices, file.choices);
 });
 
+test("a file has what each shared receipt cost, as it is now", () => {
+  const final = { 1: ["Bob"], 2: ["Ana"], 3: ["Ana"], 4: ["Ana"] };
+  const shared = stateWith(choiceOf({ status: "done", final }));
+  const file = throughFile(exportChoices(shared, [RECEIPT]));
+  assert.deepEqual([file.choices[0].total, file.choices[0].cost], [1125, 325]);
+  assert.equal(exportChoices(importChoices(EMPTY, file).state, []).choices[0].cost, 325);
+  const again = stateWith(choiceOf({ cost: 325 })); // reopened since
+  assert.equal(exportChoices(again, [RECEIPT]).choices[0].cost, undefined);
+  // When it replaces others, from the receipts here.
+  const { state } = replaceChoices(EMPTY, fileOf(shared), [RECEIPT]);
+  assert.equal(state.choices.get(RECEIPT.id)?.cost, 325);
+});
+
 test("the choices of a file can replace all those here", () => {
   const confirmed = choiceOf({ status: "confirmed", final: { 1: ["Bob"] } });
   const here = withTricount(stateWith(confirmed, choiceOf({ id: "old" })), COLOC, "1");
@@ -124,6 +137,7 @@ test("a file that isn't right is refused", () => {
     { final: { 1: "Bob" } },
     { whole: { Ana: 0.5 } },
     { total: "11.25" },
+    { cost: 0.5 },
     { ways: { 1: { mode: "parts", values: { Ana: -1 } } } },
     { status: "confirmed" },
   ]) {

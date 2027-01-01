@@ -49,8 +49,9 @@ test("the list shows what was chosen for receipts that aren't here", () => {
     [RECEIPT],
     readyWith(
       here,
-      { ...published("20260115-185700-1-2-3", { live }), total: 3116 },
-      choiceOf({ id: "20260115-185754-1-2-4", total: 854 }),
+      { ...published("20260115-185700-1-2-3", { live }), total: 3116, cost: 1 },
+      choiceOf({ id: "20260115-185754-1-2-4", total: 854, cost: 1 }), // being sorted again
+      { ...published("20260114-210128-1-2-3"), total: 3340, cost: 1200 },
       choiceOf({ id: "20260116-185754-1-2-5" }), // from a file without totals
       choiceOf({ id: "x", total: 100 }),
     ),
@@ -61,6 +62,7 @@ test("the list shows what was chosen for receipts that aren't here", () => {
       [RECEIPT.when, "done", costOf(RECEIPT, here, readyWith(here)), true],
       ["2026-01-15T18:57:00", "done", 3116 - 600, false],
       ["2026-01-15T18:57:54", "review", null, false],
+      ["2026-01-14T21:01:28", "done", 1200, false],
     ],
   );
   // Two in the same minute: told apart by their totals.

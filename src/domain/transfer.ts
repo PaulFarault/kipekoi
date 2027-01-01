@@ -1,8 +1,8 @@
 import type { AppState } from "./app-state.ts";
 import { isReady } from "./app-state.ts";
 import { type Choice, STATUSES } from "./choice.ts";
+import { costOf } from "./follow-up.ts";
 import { matchMembers, withTricount } from "./membership.ts";
-import type { Cents } from "./money.ts";
 import { type Name, setOf } from "./people.ts";
 import type { Products } from "./products/product.ts";
 import type { Receipt } from "./receipt.ts";
@@ -12,7 +12,7 @@ const VERSION = 1;
 
 /**
  * The file of the choices. Without the Tricount: its link is a secret. Nor the receipts, which
- * have the loyalty card and all that was bought: only their totals.
+ * have the loyalty card and all that was bought: only their totals and costs.
  */
 export interface ExportedChoices {
   format: typeof FORMAT;
@@ -23,23 +23,24 @@ export interface ExportedChoices {
   choices: Choice[];
 }
 
-export const exportChoices = (
-  { me, others, products, choices }: AppState,
-  receipts: Receipt[],
-): ExportedChoices => ({
+export const exportChoices = (state: AppState, receipts: Receipt[]): ExportedChoices => ({
   format: FORMAT,
   version: VERSION,
-  me,
-  others,
-  products,
-  choices: withTotals([...choices.values()], receipts),
+  me: state.me,
+  others: state.others,
+  products: state.products,
+  choices: withAmounts(state, receipts),
 });
 
-function withTotals(choices: Choice[], receipts: Receipt[]): Choice[] {
-  const totals = new Map<string, Cents>(receipts.map(({ id, total }) => [id, total]));
-  return choices.map((choice) => {
-    const total = totals.get(choice.id) ?? choice.total;
-    return total === undefined ? choice : { ...choice, total };
+/** The choices, with what the list shows of their receipts: as they came if these aren't here. */
+function withAmounts(state: AppState, receipts: Receipt[]): Choice[] {
+  const byId = new Map(receipts.map((receipt) => [receipt.id, receipt]));
+  return [...state.choices.values()].map((choice) => {
+    const receipt = byId.get(choice.id);
+    if (!receipt) return choice;
+    const { cost: _, ...rest } = choice;
+    const cost = costOf(receipt, choice, state);
+    return { ...rest, total: receipt.total, ...(cost !== null && { cost }) };
   });
 }
 
@@ -69,7 +70,7 @@ export function importChoices(state: AppState, content: unknown) {
 /** The choices of a file instead of those here. The Tricount stays, and so do its expenses. */
 export function replaceChoices(state: AppState, content: unknown, receipts: Receipt[]) {
   const imported = importChoices({ ...state, products: {}, choices: new Map() }, content);
-  const choices = withTotals([...imported.state.choices.values()], receipts);
+  const choices = withAmounts(imported.state, receipts);
   return {
     ...imported,
     state: { ...imported.state, choices: new Map(choices.map((choice) => [choice.id, choice])) },
@@ -138,6 +139,7 @@ const isChoice: Check = (x) =>
   isOptional(isByPosition(isWay))(x.ways) &&
   isOptional(isRecordOf(isCount))(x.whole) &&
   isOptional(isCount)(x.total) &&
+  isOptional(Number.isSafeInteger)(x.cost) &&
   isOptional(isName)(x.payer) &&
   isOptional(isName)(x.category) &&
   isOptional(isLike(/^\d{4}-\d\d-\d\d$/))(x.date) &&

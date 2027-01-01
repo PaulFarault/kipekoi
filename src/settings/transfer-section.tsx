@@ -40,9 +40,9 @@ export function TransferSection({ onImported }: { onImported(state: AppState): v
       <h2>Exporter et importer</h2>
       <p>
         Vos choix restent dans ce navigateur, et disparaissent si vous désinstallez l'extension. Le
-        fichier contient, pour chaque ticket trié, sa date, son total, les articles partagés et ce
-        qui a été publié, ainsi que les produits connus. Il ne contient ni les tickets, ni votre
-        carte de fidélité, ni le lien du Tricount.
+        fichier contient, pour chaque ticket trié, sa date, son total, ce qu'il vous a coûté, les
+        articles partagés et ce qui a été publié, ainsi que les produits connus. Il ne contient ni
+        les tickets, ni votre carte de fidélité, ni le lien du Tricount.
       </p>
       <button type="button" onClick={() => task.run(saveFile)}>
         Exporter les choix

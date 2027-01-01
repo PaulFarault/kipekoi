@@ -111,7 +111,8 @@ export function knownReceipts(receipts: Receipt[], state: AppState): KnownReceip
     const { id, total, status } = choice;
     const when = whenOfId(id);
     if (here.has(id) || !when || total === undefined) return [];
-    const cost = status === "review" ? null : liveCostOf(total, choice, state);
+    const cost =
+      status === "review" ? null : (liveCostOf(total, choice, state) ?? choice.cost ?? null);
     return [{ when, total, status, cost, isHere: false }];
   });
   return [...read, ...onlyChosen];

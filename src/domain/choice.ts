@@ -60,6 +60,8 @@ export interface Choice {
   lost?: true;
   /** That of the receipt, in files: shows its state in the list even if it isn't here. */
   total?: Cents;
+  /** What it cost the user, in files too, if something is shared. */
+  cost?: Cents;
   /** Filed without being sorted: earlier versions could do that. */
   skipped?: true;
 }
