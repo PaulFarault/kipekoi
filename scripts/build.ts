@@ -9,6 +9,7 @@ import { type BuildOptions, context } from "esbuild";
 const PAGES = ["review", "settings", "popup"];
 /** pdf.js is used as published, so that Mozilla recognises it. */
 const PDFJS_FILES = ["build/pdf.min.mjs", "build/pdf.worker.min.mjs"];
+const ICON_SIZES = [16, 32, 48, 64, 128];
 
 const common: BuildOptions = {
   bundle: true,
@@ -52,12 +53,11 @@ const contexts = await Promise.all(builds.map((options) => context(options)));
 await Promise.all(contexts.map((build) => build.rebuild()));
 await Promise.all([
   cp("src/manifest.json", "dist/manifest.json"),
-  cp("src/icon.png", "dist/icon.png"),
+  ...ICON_SIZES.map((size) => cp(`src/icon-${size}.png`, `dist/icon-${size}.png`)),
   ...PDFJS_FILES.map((file) =>
     cp(`node_modules/pdfjs-dist/${file}`, `dist/pdfjs/${file.split("/").at(-1)}`),
   ),
   cp("LICENSE", "dist/licenses/kipekoi.txt"),
-  cp("src/icon-LICENSE", "dist/licenses/icon.txt"),
   cp("node_modules/preact/LICENSE", "dist/licenses/preact.txt"),
   cp("node_modules/pdfjs-dist/LICENSE", "dist/licenses/pdfjs.txt"),
   ...PAGES.map(writePage),

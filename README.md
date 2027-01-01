@@ -1,6 +1,6 @@
 <div align="center">
 
-# <img src="src/icon.png" width="36" align="top" alt=""> Kipékoi
+# <img src="src/icon-128.png" width="36" align="top" alt=""> Kipékoi
 
 **Partagez vos tickets Intermarché dans Tricount.**
 
@@ -53,7 +53,6 @@ Désinstaller l'extension efface tout : pensez à exporter vos choix depuis les 
 
 ## Licence
 
-[MIT](LICENSE) : faites-en ce que vous voulez. Kipékoi utilise [Preact](https://preactjs.com) (MIT),
-[pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) et deux émojis de
-[Noto Emoji](https://github.com/googlefonts/noto-emoji) ([OFL 1.1](src/icon-LICENSE)). L'accès à
-Tricount doit beaucoup à [tricount-api](https://github.com/elrandar/tricount-api).
+[MIT](LICENSE) : faites-en ce que vous voulez. Kipékoi utilise [Preact](https://preactjs.com) (MIT)
+et [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0). L'accès à Tricount doit beaucoup à
+[tricount-api](https://github.com/elrandar/tricount-api).

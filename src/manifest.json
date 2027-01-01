@@ -4,7 +4,10 @@
   "version": "1.0.1",
   "description": "Partagez vos tickets Intermarché dans Tricount. Aucune donnée collectée. Extension non officielle, sans lien avec Intermarché ni Tricount : elle peut cesser de fonctionner à tout moment.",
   "icons": {
-    "128": "icon.png"
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "64": "icon-64.png",
+    "128": "icon-128.png"
   },
   "browser_specific_settings": {
     "gecko": {
@@ -38,7 +41,12 @@
   ],
   "web_accessible_resources": ["review.html"],
   "browser_action": {
-    "default_icon": "icon.png",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "64": "icon-64.png"
+    },
     "default_popup": "popup.html",
     "default_title": "Kipékoi"
   }

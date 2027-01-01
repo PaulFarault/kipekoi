@@ -58,8 +58,7 @@ export function PrivacyPage() {
         </p>
         <p>
           Elle utilise <a href="licenses/preact.txt">Preact</a> (licence MIT) et{" "}
-          <a href="licenses/pdfjs.txt">pdf.js</a> (licence Apache 2.0). L'icône assemble deux émojis
-          de <a href="licenses/icon.txt">Noto Emoji</a>, de Google (licence OFL 1.1).
+          <a href="licenses/pdfjs.txt">pdf.js</a> (licence Apache 2.0).
         </p>
         <p>
           Un problème, une question ou une demande de retrait ?{" "}
