@@ -13,10 +13,15 @@ async function start(): Promise<void> {
   // Only over Intermarché: another site could make people click without knowing.
   if (!(await askBackground("isOverSite"))) return;
   const row = rowOfAddress(location.search);
-  const { receipt, state, notice } = await openReceipt(row);
+  const { receipt, state, notice } = await openReceipt(row, showProgress);
   if (receipt && state)
     render(<Review model={new ReviewModel(row, receipt, state, notice)} />, document.body);
   else showNotice(notice);
+}
+
+/** Only worth telling when there are several: one is read at once. */
+function showProgress(current: number, count: number): void {
+  if (count > 1) showNotice(`Lecture des tickets… ${current} sur ${count}`);
 }
 
 const showNotice = (notice: string) =>
