@@ -31,8 +31,8 @@ export interface BackgroundService {
   receiptDone(): void;
   /** Copies a PDF in the downloads folder, if that is wanted. */
   savePdf(receiptId: string): boolean;
-  /** Copies all those still here, and tells how many. */
-  savePdfs(): number;
+  /** The same for one of the inbox that can't be read. */
+  saveUnreadPdf(key: number): boolean;
 }
 
 /** What the script on the site's page does for the background. */

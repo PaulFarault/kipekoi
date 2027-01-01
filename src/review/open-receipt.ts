@@ -52,7 +52,12 @@ export async function readNewPdfs(onProgress: OnProgress = () => {}): Promise<st
         unsaved ||= error.message;
       });
     } catch (error) {
-      unread.push(`${pdf.name} (${(error as Error).message})`);
+      const isSaved = await askBackground("saveUnreadPdf", key).catch((failure) => {
+        console.error(failure);
+        return false;
+      });
+      const where = isSaved ? ", PDF enregistré dans Téléchargements" : "";
+      unread.push(`${pdf.name} (${(error as Error).message})${where}`);
       await write(["inbox"], ({ inbox }) => {
         inbox.delete(key);
       });

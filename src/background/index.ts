@@ -13,7 +13,7 @@ import { loadState } from "../storage/app-state.ts";
 import { readAll, write } from "../storage/database.ts";
 import { TRICOUNT_ORIGIN } from "../tricount/api.ts";
 import { followExpenses } from "./expense-follower.ts";
-import { deleteUselessPdfs, savePdf, savePdfs } from "./pdf-files.ts";
+import { deleteUselessPdfs, savePdf, saveUnreadPdf } from "./pdf-files.ts";
 import { SiteWatcher } from "./site-watcher.ts";
 
 const watcher = new SiteWatcher(refreshSite);
@@ -43,7 +43,7 @@ serve<BackgroundService>({
   followExpenses: () => follow({ isAsked: true }),
   receiptDone: deleteUselessPdfs,
   savePdf,
-  savePdfs,
+  saveUnreadPdf,
 });
 
 function tabOf(id: number | undefined): number {

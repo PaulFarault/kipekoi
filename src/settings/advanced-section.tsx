@@ -1,5 +1,4 @@
 import { useEffect, useState } from "preact/hooks";
-import { askBackground } from "../messages.ts";
 import { readSetting, writeSetting } from "../storage/settings.ts";
 import { TaskOutcome } from "./task-outcome.tsx";
 import { useTask } from "./use-task.ts";
@@ -29,10 +28,7 @@ export function AdvancedSection() {
     setSaving(isAllowed);
     await writeSetting("savePdfs", isAllowed);
     if (!isAllowed) throw new Error("Sans cette autorisation, Firefox n'enregistre pas les PDF");
-    const count = await askBackground("savePdfs");
-    return count
-      ? `${count} PDF encore dans l'extension enregistré(s).`
-      : "Les prochains tickets seront enregistrés.";
+    return "Les prochains tickets seront enregistrés.";
   };
 
   return (
@@ -44,11 +40,12 @@ export function AdvancedSection() {
           checked={isSaving}
           onChange={(e) => task.run(e.currentTarget.checked ? startSaving : stopSaving)}
         />
-        {" Enregistrer les PDF dans Téléchargements"}
+        {" Enregistrer les prochains PDF dans Téléchargements"}
       </label>
       <p class="soft">
-        Chaque ticket ventilé est copié dans le dossier « intermarche », par exemple pour une autre
-        application. Sinon, l'extension efface le PDF une fois la dépense ajoutée au Tricount.
+        Chaque nouveau ticket ouvert est copié, même illisible, dans le dossier « intermarche », par
+        exemple pour une autre application. Sinon, l'extension efface le PDF une fois la dépense
+        ajoutée au Tricount.
       </p>
       <TaskOutcome task={task} />
     </section>

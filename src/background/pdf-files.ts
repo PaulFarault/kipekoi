@@ -14,13 +14,28 @@ export async function savePdf(id: string): Promise<boolean> {
   }
   const [receipt, bytes] = await Promise.all([readOne("receipts", id), readOne("pdfs", id)]);
   if (!receipt || !bytes) return false;
+  await download(bytes, fileName(receipt));
+  return true;
+}
+
+/** The same for one just downloaded that can't be read, as it isn't kept. */
+export async function saveUnreadPdf(key: number): Promise<boolean> {
+  if (!(await readSetting("savePdfs")) || !browser.downloads) return false;
+  const pdf = await readOne("inbox", key);
+  if (!pdf) return false;
+  // By content: trying again doesn't make another copy.
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", pdf.bytes));
+  await download(pdf.bytes, `non-lu_${pdf.name}_${hash.slice(0, 4).toHex()}.pdf`);
+  return true;
+}
+
+async function download(bytes: ArrayBuffer, name: string): Promise<void> {
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   try {
-    const filename = `${FOLDER}/${fileName(receipt)}`;
     await finished(
       await browser.downloads.download({
         url,
-        filename,
+        filename: `${FOLDER}/${name}`,
         saveAs: false,
         conflictAction: "overwrite",
       }),
@@ -28,13 +43,6 @@ export async function savePdf(id: string): Promise<boolean> {
   } finally {
     URL.revokeObjectURL(url);
   }
-  return true;
-}
-
-export async function savePdfs(): Promise<number> {
-  let count = 0;
-  for (const id of await readKeys("pdfs")) if (await savePdf(id)) count++;
-  return count;
 }
 
 const fileName = ({ when, total }: Receipt): string =>
