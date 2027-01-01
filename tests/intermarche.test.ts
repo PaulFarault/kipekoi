@@ -16,6 +16,7 @@ import {
 } from "../src/intermarche/download-receipts.ts";
 import {
   type Row,
+  readMonth,
   readRow,
   receiptOfRow,
   transactionOfRow,
@@ -132,6 +133,13 @@ test("the rows of the site are read", () => {
   assert.deepEqual(readRow(text), ROW);
   assert.equal(readRow("Express Paris05/12/2026à 12h541\u202f234,50\u00a0€")?.total, 123450);
   assert.equal(readRow("Afficher plus"), null);
+});
+
+test("the titles of the months are read", () => {
+  assert.equal(readMonth(" Décembre 2026 "), "2026-12");
+  assert.equal(readMonth("août 2025"), "2025-08");
+  for (const text of ["Décembre", "Express 2026", "Tickets de mai 2026", ""])
+    assert.equal(readMonth(text), null);
 });
 
 test("a row leads to its receipt, or to none", () => {

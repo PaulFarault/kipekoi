@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { formatEuros } from "../domain/format.ts";
 import type { Cents } from "../domain/money.ts";
+import type { MonthTotal } from "../domain/month-totals.ts";
 import { type DisplayedRow, keyOf } from "../intermarche/receipt-list.ts";
 import styles from "./list-overlay.shadow.css";
 import { shadowHost } from "./shadow.ts";
@@ -19,6 +20,12 @@ export interface Badge {
   onPress(): void;
 }
 
+/** A month, the title that the site gives it, and its first row. */
+export interface DisplayedMonth extends MonthTotal {
+  title: HTMLElement;
+  first: DisplayedRow;
+}
+
 /** A layer over one of the site's lists. The list itself is only moved aside. */
 export class ListOverlay {
   #list: HTMLElement;
@@ -30,7 +37,7 @@ export class ListOverlay {
   }
 
   /** `rows` are all those of the list, even without a badge. */
-  show(rows: DisplayedRow[], badges: Badge[]): void {
+  show(rows: DisplayedRow[], badges: Badge[], months: DisplayedMonth[]): void {
     if (this.#layer.host.parentElement !== this.#list) {
       this.#list.style.position = "relative";
       this.#list.append(this.#layer.host);
@@ -51,6 +58,9 @@ export class ListOverlay {
       <>
         {placed.map((badge) => (
           <BadgeButton key={keyOf(badge.row)} {...badge} />
+        ))}
+        {months.map((month) => (
+          <MonthCost key={month.month} {...month} {...placeOfMonth(month, origin)} />
         ))}
         {placed.map(({ row, cost, right, middle }) =>
           cost === null ? null : (
@@ -90,6 +100,41 @@ function placeOf({ element, price }: DisplayedRow, origin: DOMRect): Place {
   };
 }
 
+/** On the line of the title, up to the right of the prices. */
+function placeOfMonth({ title, first }: DisplayedMonth, origin: DOMRect) {
+  const text = document.createRange();
+  text.selectNodeContents(title);
+  const { right: start, top, height } = text.getBoundingClientRect();
+  const { right } = first.price.getBoundingClientRect();
+  return {
+    right: right - origin.left,
+    middle: top + height / 2 - origin.top,
+    width: Math.max(0, right - start - GAP),
+  };
+}
+
+type MonthCostProps = DisplayedMonth & Omit<Place, "left"> & { width: number };
+
+/** As on the rows: what it cost, and what was paid, only if there is room for it. */
+function MonthCost({ title, total, cost, isPartial, right, middle, width }: MonthCostProps) {
+  const { fontFamily, fontSize, color } = getComputedStyle(title);
+  const place = { left: `${right}px`, top: `${middle}px`, width: `${width}px` };
+  return (
+    <p class="month" style={{ ...place, fontFamily, fontSize, color }}>
+      <strong>
+        {isPartial && (
+          <>
+            <span class="spoken">au moins </span>
+            <span aria-hidden="true">≥ </span>
+          </>
+        )}
+        {formatEuros(cost)}
+      </strong>
+      {cost !== total && <span class="paid">sur {formatEuros(total)}</span>}
+    </p>
+  );
+}
+
 function BadgeButton({ row, status, cost, isDisabled, onPress, left, middle }: Badge & Place) {
   const { text, title } = {
     loading: { text: "", title: "Chargement" },
@@ -125,10 +170,7 @@ function Cost({
   return (
     <p style={{ left: `${right}px`, top: `${middle}px` }}>
       <span style={{ fontFamily, fontSize, fontWeight, color }}>{formatEuros(cost)}</span>
-      <del>
-        <span class="spoken">au lieu de </span>
-        {paid}
-      </del>
+      <span class="paid">sur {paid}</span>
     </p>
   );
 }

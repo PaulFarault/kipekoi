@@ -43,6 +43,29 @@ export function displayedRows(page: Document): DisplayedRow[] {
   });
 }
 
+const MONTHS = Array.from({ length: 12 }, (_, i) =>
+  new Date(2000, i).toLocaleString("fr-FR", { month: "long" }),
+);
+
+/** Reads the title of a month, such as « Décembre 2026 », as YYYY-MM, or null if it isn't one. */
+export function readMonth(text: string): string | null {
+  const [, name, year] = text.trim().match(/^(\p{L}+)\s+(\d{4})$/u) ?? [];
+  const index = MONTHS.indexOf(name?.toLowerCase());
+  return index < 0 ? null : `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/** The titles that the site puts above the receipts of each month. */
+export function displayedMonths(page: Document): Map<string, HTMLElement> {
+  const months = new Map<string, HTMLElement>();
+  for (const element of page.querySelectorAll<HTMLElement>(
+    "#panel-tickets :not(button, button *)",
+  )) {
+    const month = element.childElementCount ? null : readMonth(element.textContent ?? "");
+    if (month && !months.has(month)) months.set(month, element);
+  }
+  return months;
+}
+
 /** Never the wrong one: nothing rather than a doubt. */
 const only = <T>(list: T[]): T | null => (list.length === 1 ? list[0] : null);
 

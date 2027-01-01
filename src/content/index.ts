@@ -1,10 +1,13 @@
 /**
  * On the site's own list of receipts: on the left of each price, a button, or a tick once it is
- * sorted; the price becomes what the receipt really cost.
+ * sorted; the price becomes what the receipt really cost. Next to each month, its total.
  */
+
+import { monthTotals } from "../domain/month-totals.ts";
 import { downloadReceipts } from "../intermarche/download-receipts.ts";
 import {
   type DisplayedRow,
+  displayedMonths,
   displayedRows,
   keyOf,
   type Row,
@@ -35,6 +38,16 @@ function draw(): void {
     askBackground("listShown").catch(console.error);
   }
   const lists = Map.groupBy(rows, ({ element }) => element.parentElement as HTMLElement);
+  const badges = new Map(rows.map((row) => [row, known.isReady ? badgeOf(row, rows) : null]));
+  const totals = monthTotals(
+    rows.map((row) => ({ when: row.when, total: row.total, cost: badges.get(row)?.cost ?? null })),
+  );
+  const titles = known.isReady ? displayedMonths(document) : new Map<string, HTMLElement>();
+  const months = totals.flatMap((total) => {
+    const title = titles.get(total.month);
+    const first = rows.find(({ when }) => when.startsWith(total.month));
+    return title && first ? [{ ...total, title, first }] : [];
+  });
   for (const [list, listRows] of lists) {
     if (!known.isReady) {
       overlays.get(list)?.remove(listRows);
@@ -44,7 +57,8 @@ function draw(): void {
     overlays.set(list, overlay);
     overlay.show(
       listRows,
-      listRows.flatMap((row) => badgeOf(row, rows) ?? []),
+      listRows.flatMap((row) => badges.get(row) ?? []),
+      months.filter(({ first }) => listRows.includes(first)),
     );
   }
 }

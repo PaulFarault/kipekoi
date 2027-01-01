@@ -17,6 +17,8 @@ Sous `https://www.intermarche.com/api/service/consommateur` :
 
 - La liste affichée n'a pas d'identifiants. On relie chaque ligne à la réponse du site, lue au
   passage, par la date, l'heure et le montant.
+- Les tickets sont rangés sous le nom de leur mois (« Décembre 2026 »). On le reconnaît à son texte ;
+  sans lui, pas de total du mois.
 - La page ajoute ses propres en-têtes (`x-oauth`, `x-red-*`…). On les réutilise, en mémoire seulement,
   et les requêtes partent de la page elle-même (`content.fetch`) : les autres peuvent être refusées.
 - Dans le détail, `RECEIPT_TRANSACTION` est le ticket et `CREDIT_CARD_RECEIPT` le reçu de carte
