@@ -200,6 +200,19 @@ section {
   padding: 20px 0 28px;
   border-top: 1px solid var(--rule);
 }
+/* What is rarely needed. Like a section, until it is open. */
+.advanced {
+  border-top: 1px solid var(--rule);
+}
+.advanced summary {
+  padding: 20px 0;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.advanced summary:hover {
+  color: var(--main);
+}
 p:empty {
   display: none;
 }
@@ -558,6 +571,11 @@ button.share:is(:hover, [aria-expanded="true"]) {
   border-radius: 10px;
   background: var(--dark);
   color: #fff;
+}
+/* Takes no room among the rest. */
+div[role="status"]:empty,
+div[role="status"]:has(> .toast) {
+  position: absolute;
 }
 .toast.error {
   background: #b00020;

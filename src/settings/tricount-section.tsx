@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type AppState, isReady, type ReadyState, type TricountInfo } from "../domain/app-state.ts";
 import { formatList } from "../domain/format.ts";
 import { memberOfUser, withTricount } from "../domain/membership.ts";
@@ -177,18 +177,24 @@ interface LinkedStepProps {
 function LinkedStep({ state, isFirst, onRead, onChangeTricount }: LinkedStepProps) {
   const task = useTask();
   const { tricount, me, others } = state;
+  const [isNew, setNew] = useState(isFirst);
+  useEffect(() => {
+    const timer = setTimeout(() => setNew(false), 8000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <>
       <p>
         <strong>{tricount.title}</strong> : vous êtes <strong>{me}</strong>, avec{" "}
         {formatList(others)}.
       </p>
-      {isFirst && (
-        <p>
-          C'est prêt : un bouton « Ventiler » apparaît devant chacun de vos tickets. Avant de
-          commencer, vous pouvez choisir <a href="#groups">ce qui est coché par défaut</a>.
-        </p>
-      )}
+      <div role="status">
+        {isNew && (
+          <p class="toast">
+            C'est prêt : un bouton « Ventiler » est maintenant devant chacun de vos tickets.
+          </p>
+        )}
+      </div>
       <TaskButton
         task={task}
         onPress={() => task.run(async () => onRead(await readTricount(tricount.link)))}

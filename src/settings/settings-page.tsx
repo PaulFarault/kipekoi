@@ -23,9 +23,12 @@ export function SettingsPage() {
       {state && <TricountSection state={state} onSaved={setState} />}
       {state && isReady(state) && (
         <>
-          <TransferSection onImported={setState} />
-          <PdfSection />
           <LookSection />
+          <details class="advanced">
+            <summary>Réglages avancés</summary>
+            <PdfSection />
+            <TransferSection onImported={setState} />
+          </details>
         </>
       )}
     </>
